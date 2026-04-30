@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "arcane_andre.fantasia_core.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "fantasia_core.refmap.json",
+  "mixins": [
+    "BoltEntityMixin",
+    "EntityFrostmawMixin",
+    "FARenderMixin",
+    "PoseSubStackMixin"
+  ]
+}
