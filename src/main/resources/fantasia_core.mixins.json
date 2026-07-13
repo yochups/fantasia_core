@@ -1,0 +1,38 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "arcane_andre.fantasia_core.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "fantasia_core.refmap.json",
+  "mixins": [
+    "AbstractSpellMixin",
+    "AncientRemnantMixin",
+    "BoltEntityMixin",
+    "EntityFrostmawMixin",
+    "HealSpellMixin",
+    "MixingCauldronTileMixin",
+    "PlayerDataComponentMixin",
+    "RefundFactoryMixin",
+    "RespawnAnchorBlockMixin",
+    "ThrowingWeaponEntityMixin",
+    "VindicatorMixin"
+  ],
+  "client": [
+    "client.CursedArmorStandRendererMixin",
+    "client.FAPlayerModelMixin",
+    "client.FARenderMixin",
+    "client.KeeperRendererMixin",
+    "client.KeyBindsScreenMixin",
+    "client.KeyMappingMixin",
+    "client.MCAArmorBreastFixMixin",
+    "client.MCAVillagerArmorBreastFixMixin",
+    "client.PlayerEXAttributesMenuMixin",
+    "client.PlayerEXInitializationMixin",
+    "client.PlayerEXScreenMixin",
+    "client.PoseSubStackMixin",
+    "client.VindicatorAlwaysAggressiveRenderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

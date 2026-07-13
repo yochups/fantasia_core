@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north,y_offset=0": { "model": "fantasia_core:block/knowledge_idol" },
+    "facing=north,y_offset=1": { "model": "fantasia_core:block/knowledge_idol" },
+    "facing=north,y_offset=2": { "model": "fantasia_core:block/knowledge_idol" },
+    "facing=south,y_offset=0": { "model": "fantasia_core:block/knowledge_idol" },
+    "facing=south,y_offset=1": { "model": "fantasia_core:block/knowledge_idol" },
+    "facing=south,y_offset=2": { "model": "fantasia_core:block/knowledge_idol" },
+    "facing=east,y_offset=0":  { "model": "fantasia_core:block/knowledge_idol" },
+    "facing=east,y_offset=1":  { "model": "fantasia_core:block/knowledge_idol" },
+    "facing=east,y_offset=2":  { "model": "fantasia_core:block/knowledge_idol" },
+    "facing=west,y_offset=0":  { "model": "fantasia_core:block/knowledge_idol" },
+    "facing=west,y_offset=1":  { "model": "fantasia_core:block/knowledge_idol" },
+    "facing=west,y_offset=2":  { "model": "fantasia_core:block/knowledge_idol" }
+  }
+}

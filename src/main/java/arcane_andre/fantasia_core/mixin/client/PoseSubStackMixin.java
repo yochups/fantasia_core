@@ -1,4 +1,4 @@
-package arcane_andre.fantasia_core.mixin;
+package arcane_andre.fantasia_core.mixin.client;
 
 import dev.kosmx.playerAnim.api.layered.IAnimation;
 import dev.kosmx.playerAnim.api.layered.ModifierLayer;
@@ -20,7 +20,7 @@ public abstract class PoseSubStackMixin {
     )
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private void noFadeReplace(ModifierLayer instance, AbstractFadeModifier fade, IAnimation anim) {
+    private void fantasia$forceInstantAnimation(ModifierLayer instance, AbstractFadeModifier fade, IAnimation anim) {
         instance.setAnimation(anim);
     }
 }

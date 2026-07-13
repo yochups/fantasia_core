@@ -10,7 +10,7 @@ authors=""
 description = "Fantasia Core!"
 
 [[mixins]]
-config="mixins.fantasia_core.json"
+config="fantasia_core.mixins.json"
 
 [[dependencies.fantasia_core]]
 modId="forge"

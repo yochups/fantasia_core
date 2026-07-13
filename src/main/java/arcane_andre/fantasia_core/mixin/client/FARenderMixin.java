@@ -1,4 +1,4 @@
-package arcane_andre.fantasia_core.mixin;
+package arcane_andre.fantasia_core.mixin.client;
 
 import net.kenddie.fantasyarmor.client.armor.render.lib.FARenderEventHandler;
 import net.minecraftforge.client.event.RenderPlayerEvent;
@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class FARenderMixin {
 
     @Inject(method = "onRenderPlayerPre", at = @At("HEAD"), cancellable = true)
-    private static void stopArmHiding(RenderPlayerEvent.Pre event, CallbackInfo ci) {
+    private static void fantasia$preventArmHiding(RenderPlayerEvent.Pre event, CallbackInfo ci) {
         ci.cancel();
     }
 }

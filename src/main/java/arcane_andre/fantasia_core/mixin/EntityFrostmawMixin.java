@@ -6,8 +6,9 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import com.bobmowzie.mowziesmobs.server.entity.frostmaw.EntityFrostmaw;
 
-@Mixin(targets = "com.bobmowzie.mowziesmobs.server.entity.frostmaw.EntityFrostmaw")
+@Mixin(EntityFrostmaw.class)
 public abstract class EntityFrostmawMixin {
 
     @Redirect(
@@ -19,8 +20,8 @@ public abstract class EntityFrostmawMixin {
             remap = false
     )
 
-    private Entity fantasia$bypassArrowImmunity(DamageSource instance) {
-        Entity entity = instance.getDirectEntity();
+    private Entity fantasia$allowArrowDamage(DamageSource source) {
+        Entity entity = source.getDirectEntity();
 
         if (entity instanceof AbstractArrow) {
             return null;
