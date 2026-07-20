@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Mob.class)
-public class VindicatorAlwaysAggressiveRenderMixin {
+public class MobMixin {
 
     @Inject(method = "isAggressive", at = @At("HEAD"), cancellable = true)
     private void fakeAggressiveForRender(CallbackInfoReturnable<Boolean> cir) {
