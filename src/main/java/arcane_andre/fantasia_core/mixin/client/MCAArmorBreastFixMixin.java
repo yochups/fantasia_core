@@ -41,7 +41,6 @@ public abstract class MCAArmorBreastFixMixin {
         ItemStack chestArmor = villager.getItemBySlot(EquipmentSlot.CHEST);
         ItemStack legsArmor = villager.getItemBySlot(EquipmentSlot.LEGS);
 
-        // Usando as constantes estáticas otimizadas
         boolean chestAllows = chestArmor.isEmpty() || chestArmor.is(FANTASIA$BREAST_CHEST_WHITELIST);
         boolean legsBlocks = !legsArmor.isEmpty() && legsArmor.is(FANTASIA$BREAST_LEGS_BLACKLIST);
 

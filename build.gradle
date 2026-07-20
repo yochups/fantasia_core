@@ -87,6 +87,9 @@ dependencies {
     compileOnly fg.deobf(files("libs/playerex-directors-cut-4.0.5+1.20.1.jar"))
     compileOnly fg.deobf(files("libs/owo-lib-0.11.2+1.20.jar"))
     compileOnly fg.deobf(files("libs/data-attributes-2.0.3+1.20.1-fabric.jar"))
+    compileOnly fg.deobf(files("libs/CustomNPCs-1.20.1-GBPort-Unofficial-20251031.jar"))
+    compileOnly fg.deobf(files("libs/dungeonslibs-1.1.0-all.jar"))
+    compileOnly fg.deobf(files("libs/dungeonsmobs-2.1.3-all.jar"))
 
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }

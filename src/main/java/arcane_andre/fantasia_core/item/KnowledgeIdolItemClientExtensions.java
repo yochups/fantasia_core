@@ -40,14 +40,10 @@ public class KnowledgeIdolItemClientExtensions implements IClientItemExtensions 
                 }
 
                 if (this.dummyBlockEntity != null) {
-                    // O PULO DO GATO QUE ESTAVA FALTANDO:
-                    // Se o Minecraft já carregou o mundo do cliente, nós injetamos o level na BlockEntity!
-                    // Isso impede que o modelo fique transparente no inventário.
                     if (Minecraft.getInstance().level != null && this.dummyBlockEntity.getLevel() == null) {
                         this.dummyBlockEntity.setLevel(Minecraft.getInstance().level);
                     }
 
-                    // Chama o renderizador idêntico ao comando descompilado do Iron's Spells
                     Minecraft.getInstance().getBlockEntityRenderDispatcher().renderItem(
                             this.dummyBlockEntity, poseStack, buffer, packedLight, packedOverlay
                     );

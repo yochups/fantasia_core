@@ -1,4 +1,23 @@
 {
   "block.fantasia_core.knowledge_idol": "Idol of Knowledge",
-  "item.fantasia_core.knowledge_idol": "Idol of Knowledge"
+  "item.fantasia_core.knowledge_idol": "Idol of Knowledge",
+
+  "attribute.name.fantasia_core.strength": "§cStrength",
+  "attribute.name.fantasia_core.dexterity": "§6Dexterity",
+  "attribute.name.fantasia_core.constitution": "§2Constitution",
+  "attribute.name.fantasia_core.intelligence": "§bIntelligence",
+  "attribute.name.fantasia_core.arcane": "§5Arcane",
+  "attribute.name.fantasia_core.faith": "§eFaith",
+  "attribute.name.fantasia_core.wisdom": "§9Wisdom",
+  "attribute.name.fantasia_core.determination": "Determination",
+
+  "fantasia_core.ui.sections.spells_section": "SPELL ATTRIBUTES",
+  "fantasia_core.ui.categories.spells_basic_stats": "Basic",
+  "fantasia_core.ui.categories.spells_school": "School",
+
+  "fantasia_core.ui.sections.general_combat": "GENERAL COMBAT ATTRIBUTES",
+  "fantasia_core.ui.categories.offensive": "Offensive",
+  "fantasia_core.ui.categories.defense_and_mobility": "Defense & Mobility",
+
+  "fantasia_core.ui.labels.mana": "Mana"
 }

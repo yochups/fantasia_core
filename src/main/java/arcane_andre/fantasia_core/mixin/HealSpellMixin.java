@@ -1,5 +1,6 @@
 package arcane_andre.fantasia_core.mixin;
 
+import arcane_andre.fantasia_core.FantasiaCore;
 import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.api.spells.SpellAnimations;
 import io.redspace.ironsspellbooks.api.util.AnimationHolder;
@@ -37,7 +38,7 @@ public class HealSpellMixin {
                 castTimeField.setInt(this, 40);
             }
         } catch (Exception e) {
-            System.err.println("[Fantasia Core] Falha ao injetar castTime via reflexão segura: " + e.getMessage());
+            FantasiaCore.LOGGER.error("[Fantasia Core] Failed to inject castTime via reflection: {}", e.getMessage());
         }
     }
 

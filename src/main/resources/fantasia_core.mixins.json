@@ -7,7 +7,10 @@
   "mixins": [
     "AbstractSpellMixin",
     "AncientRemnantMixin",
+    "ArtifactSynergyEnchantmentMixin",
+    "AttacherBuiltInEnchantmentsMixin",
     "BoltEntityMixin",
+    "DamageSourceInitMixin",
     "EntityFrostmawMixin",
     "HealSpellMixin",
     "MixingCauldronTileMixin",
@@ -18,6 +21,7 @@
     "VindicatorMixin"
   ],
   "client": [
+    "client.MobMixin",
     "client.CursedArmorStandRendererMixin",
     "client.FAPlayerModelMixin",
     "client.FARenderMixin",
@@ -29,8 +33,7 @@
     "client.PlayerEXAttributesMenuMixin",
     "client.PlayerEXInitializationMixin",
     "client.PlayerEXScreenMixin",
-    "client.PoseSubStackMixin",
-    "client.VindicatorAlwaysAggressiveRenderMixin"
+    "client.PoseSubStackMixin"
   ],
   "injectors": {
     "defaultRequire": 1
