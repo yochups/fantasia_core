@@ -9,6 +9,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = FantasiaCore.MOD_ID, value = Dist.CLIENT)
@@ -26,7 +27,7 @@ public class AutoHudCombatEvents {
 
     @SubscribeEvent
     public static void updateHealthBar(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !net.minecraftforge.fml.ModList.get().isLoaded("autohud")) {
+        if (event.phase != TickEvent.Phase.END || !ModList.get().isLoaded("autohud")) {
             return;
         }
 

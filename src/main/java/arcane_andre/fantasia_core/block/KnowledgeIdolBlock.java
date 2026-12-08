@@ -162,5 +162,4 @@ public class KnowledgeIdolBlock extends HorizontalDirectionalBlock implements En
         super.createBlockStateDefinition(builder);
         builder.add(FACING, Y_POS);
     }
-
 }
