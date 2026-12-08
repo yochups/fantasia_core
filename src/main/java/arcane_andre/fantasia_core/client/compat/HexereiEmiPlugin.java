@@ -15,6 +15,7 @@ import net.joefoxe.hexerei.data.recipes.DryingRackRecipe;
 import net.joefoxe.hexerei.data.recipes.FluidMixingRecipe;
 import net.joefoxe.hexerei.data.recipes.MixingCauldronRecipe;
 import net.joefoxe.hexerei.data.recipes.MoonPhases;
+import net.joefoxe.hexerei.data.recipes.PestleAndMortarRecipe;
 import net.joefoxe.hexerei.fluid.PotionMixingRecipes;
 import net.joefoxe.hexerei.util.HexereiTags;
 import net.minecraft.client.Minecraft;
@@ -34,7 +35,9 @@ public class HexereiEmiPlugin implements EmiPlugin {
     private static final ResourceLocation ITEM_MIXING_TEXTURE = new ResourceLocation("hexerei", "textures/gui/mixing_cauldron_gui_jei.png");
     private static final ResourceLocation FLUID_MIXING_TEXTURE = new ResourceLocation("hexerei", "textures/gui/fluid_mixing_gui_jei.png");
     private static final ResourceLocation MOON_PHASES_TEXTURE = new ResourceLocation("hexerei", "textures/gui/moon_phases.png");
+    private static final ResourceLocation PESTLE_AND_MORTAR_TEXTURE = new ResourceLocation("hexerei", "textures/gui/pestle_and_mortar_jei.png");
     private static final int[][] MIXING_POSITIONS = {{83, 18}, {105, 27}, {114, 49}, {105, 71}, {83, 80}, {61, 71}, {52, 49}, {61, 27}};
+    private static final int[][] GRINDING_POSITIONS = {{11, 14}, {20, 36}, {42, 45}, {64, 36}, {73, 14}};
 
     private static final EmiRecipeCategory DRYING_RACK = new EmiRecipeCategory(
             new ResourceLocation("hexerei", "drying_rack"), EmiStack.of(ModBlocks.HERB_DRYING_RACK.get())) {
@@ -68,6 +71,14 @@ public class HexereiEmiPlugin implements EmiPlugin {
         }
     };
 
+    private static final EmiRecipeCategory PESTLE_AND_MORTAR = new EmiRecipeCategory(
+            new ResourceLocation("hexerei", "pestle_and_mortar"), EmiStack.of(ModBlocks.PESTLE_AND_MORTAR.get())) {
+        @Override
+        public Component getName() {
+            return Component.translatable("block.hexerei.pestle_and_mortar");
+        }
+    };
+
     @Override
     public void register(EmiRegistry registry) {
         registry.addCategory(DRYING_RACK);
@@ -87,9 +98,11 @@ public class HexereiEmiPlugin implements EmiPlugin {
         registry.addCategory(ITEM_MIXING);
         registry.addCategory(FLUID_MIXING);
         registry.addCategory(POTION_MIXING);
+        registry.addCategory(PESTLE_AND_MORTAR);
         registry.addWorkstation(ITEM_MIXING, EmiStack.of(ModBlocks.MIXING_CAULDRON.get()));
         registry.addWorkstation(FLUID_MIXING, EmiStack.of(ModBlocks.MIXING_CAULDRON.get()));
         registry.addWorkstation(POTION_MIXING, EmiStack.of(ModBlocks.MIXING_CAULDRON.get()));
+        registry.addWorkstation(PESTLE_AND_MORTAR, EmiStack.of(ModBlocks.PESTLE_AND_MORTAR.get()));
 
         for (MixingCauldronRecipe recipe : registry.getRecipeManager().getAllRecipesFor(MixingCauldronRecipe.Type.INSTANCE)) {
             registry.addRecipe(new MixingRecipe(recipe));
@@ -104,6 +117,10 @@ public class HexereiEmiPlugin implements EmiPlugin {
         }
         for (FluidMixingRecipe recipe : PotionMixingRecipes.ALL) {
             registry.addRecipe(new FluidRecipe(recipe, true));
+        }
+
+        for (PestleAndMortarRecipe recipe : registry.getRecipeManager().getAllRecipesFor(PestleAndMortarRecipe.Type.INSTANCE)) {
+            registry.addRecipe(new GrindingRecipe(recipe));
         }
     }
 
@@ -148,6 +165,66 @@ public class HexereiEmiPlugin implements EmiPlugin {
             widgets.addTexture(EmiTexture.EMPTY_ARROW, 25, 4);
             widgets.addSlot(getOutputs().get(0), 59, 3).recipeContext(this);
             widgets.addText(Component.literal(recipe.getDryingTime() / 20 + "s"), 40, 25, 0x777777, true);
+        }
+    }
+
+    private record GrindingRecipe(PestleAndMortarRecipe recipe) implements EmiRecipe {
+
+        @Override
+        public EmiRecipeCategory getCategory() {
+            return PESTLE_AND_MORTAR;
+        }
+
+        @Override
+        public ResourceLocation getId() {
+            return recipe.getId();
+        }
+
+        @Override
+        public List<EmiIngredient> getInputs() {
+            return recipe.getIngredients().stream().map(EmiIngredient::of).toList();
+        }
+
+        @Override
+        public List<EmiStack> getOutputs() {
+            return List.of(EmiStack.of(recipe.getOutput()));
+        }
+
+        @Override
+        public int getDisplayWidth() {
+            return 143;
+        }
+
+        @Override
+        public int getDisplayHeight() {
+            return 80;
+        }
+
+        @Override
+        public void addWidgets(WidgetHolder widgets) {
+            int grindingTime = recipe.getGrindingTime();
+            String seconds = grindingTime % 20 == 0 ? Integer.toString(grindingTime / 20)
+                    : Float.toString(grindingTime / 20.0F);
+            widgets.addTexture(PESTLE_AND_MORTAR_TEXTURE, 0, 0, 143, 80, 0, 0);
+            List<EmiIngredient> inputs = getInputs();
+            for (int i = 0; i < inputs.size() && i < GRINDING_POSITIONS.length; ++i) {
+                widgets.addSlot(inputs.get(i), GRINDING_POSITIONS[i][0], GRINDING_POSITIONS[i][1]).drawBack(false);
+            }
+            widgets.addSlot(getOutputs().get(0), 117, 31).drawBack(false).recipeContext(this);
+            widgets.addDrawable(0, 0, 143, 80, (graphics, x, y, delta) -> {
+                graphics.pose().pushPose();
+                graphics.pose().translate(x, y, 0);
+                graphics.pose().scale(0.6F, 0.6F, 1.0F);
+                graphics.drawString(Minecraft.getInstance().font, recipe.getOutput().getHoverName(),
+                        8, 7, 0x404040, false);
+                graphics.drawString(Minecraft.getInstance().font,
+                        Component.translatable("gui.jei.category.pestle_and_mortar.grind_time_1"),
+                        10, 114, 0x808080, false);
+                graphics.drawString(Minecraft.getInstance().font,
+                        Component.translatable("gui.jei.category.dipper.resultSeconds", seconds),
+                        97, 114, 0x808080, false);
+                graphics.pose().popPose();
+            });
         }
     }
 
