@@ -13,8 +13,15 @@ public class HauntedGuardDamageMixin {
 
     @Redirect(method = "AreaAttack", at = @At(value = "FIELD",
             target = "Lnet/miauczel/legendary_monsters/config/ModConfig$MobConfig;HauntedKnightDamageMutliplier:Lnet/minecraftforge/common/ForgeConfigSpec$DoubleValue;"),
-            remap = false)
+            require = 0, remap = false)
     private ForgeConfigSpec.DoubleValue fantasia$useGuardMultiplier(ModConfig.MobConfig config) {
+        return config.TamableGuardDamageMutliplier;
+    }
+
+    @Redirect(method = "StraightLineAreaAttack", at = @At(value = "FIELD",
+            target = "Lnet/miauczel/legendary_monsters/config/ModConfig$MobConfig;HauntedKnightDamageMutliplier:Lnet/minecraftforge/common/ForgeConfigSpec$DoubleValue;"),
+            require = 0, remap = false)
+    private ForgeConfigSpec.DoubleValue fantasia$useGuardLineMultiplier(ModConfig.MobConfig config) {
         return config.TamableGuardDamageMutliplier;
     }
 }
