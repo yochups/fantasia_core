@@ -77,6 +77,7 @@ dependencies {
     compileOnly fg.deobf(files("libs/geckolib-neoforge-1.20.1-4.4.4.jar"))
     compileOnly fg.deobf(files("libs/epic-knights-1.20.1-forge-10.11.jar"))
     compileOnly fg.deobf(files("libs/hexerei-0.4.2.3.jar"))
+    compileOnly fg.deobf(files("libs/legendarymonsters-2.1.22-MC-1.20.1.jar"))
     compileOnly fg.deobf(files("libs/autohud-8.7+1.20.1-forge.jar"))
     compileOnly fg.deobf(files("libs/emi-1.1.24+1.20.1+forge.jar"))
     compileOnly fg.deobf(files("libs/irons_spellbooks-1.20.1-3.15.6.jar"))

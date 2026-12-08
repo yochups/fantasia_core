@@ -17,8 +17,12 @@
     "KingsAndMonstersMerchantMixin",
     "KingsAndMonstersTributeMixin",
     "MixingCauldronTileMixin",
+    "PossessedPaladinDamageMixin",
     "QuarkCompatMixin",
     "RespawnAnchorBlockMixin",
+    "SoulAreaDamageMixin",
+    "SoulProjectileDamageMixin",
+    "SoulStrikeDamageMixin",
     "ThrowingWeaponEntityMixin",
     "VindicatorMixin"
   ],
