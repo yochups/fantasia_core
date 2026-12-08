@@ -34,13 +34,6 @@ ordering="AFTER"
 side="BOTH"
 
 [[dependencies.fantasia_core]]
-modId="playerex"
-mandatory=true
-versionRange="[1,)"
-ordering="AFTER"
-side="BOTH"
-
-[[dependencies.fantasia_core]]
 modId="mca"
 mandatory=true
 versionRange="[1,)"

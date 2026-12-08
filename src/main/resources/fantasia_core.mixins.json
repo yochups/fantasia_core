@@ -9,13 +9,15 @@
     "AncientRemnantMixin",
     "ArtifactSynergyEnchantmentMixin",
     "AttacherBuiltInEnchantmentsMixin",
+    "BountyCreatorMixin",
     "BoltEntityMixin",
     "DamageSourceInitMixin",
     "EntityFrostmawMixin",
     "HealSpellMixin",
+    "KingsAndMonstersMerchantMixin",
+    "KingsAndMonstersTributeMixin",
     "MixingCauldronTileMixin",
-    "PlayerDataComponentMixin",
-    "RefundFactoryMixin",
+    "QuarkCompatMixin",
     "RespawnAnchorBlockMixin",
     "ThrowingWeaponEntityMixin",
     "VindicatorMixin"
@@ -26,14 +28,10 @@
     "client.FAPlayerModelMixin",
     "client.FARenderMixin",
     "client.KeeperRendererMixin",
-    "client.KeyBindsScreenMixin",
-    "client.KeyMappingMixin",
     "client.MCAArmorBreastFixMixin",
     "client.MCAVillagerArmorBreastFixMixin",
-    "client.PlayerEXAttributesMenuMixin",
-    "client.PlayerEXInitializationMixin",
-    "client.PlayerEXScreenMixin",
-    "client.PoseSubStackMixin"
+    "client.PoseSubStackMixin",
+    "client.SkirmisherModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

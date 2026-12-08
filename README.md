@@ -1,12 +1,11 @@
 # Fantasia Core
 
-**Fantasia Core** is a core mod made to be used in the waccyy's Fantasia modpack, with the goal of implementing a leveling system mechanic, fixing bugs, balancing gameplay, and adding compatibility between different mods.
+**Fantasia Core** is a core mod made to be used in the waccyy's Fantasia modpack, with the goal of fixing bugs, balancing gameplay, and adding compatibility between different mods.
 
 ---
 
 ## Key Features & Compatibilities
 
-* **Level System:** Utilizes [PlayerEx: Directors Cut](https://www.curseforge.com/minecraft/mc-mods/playerex-directors-cut) as the foundation for the leveling system.
 * **Bug Fixes:**
     * Fixed a minor bug/conflict between [MCA Reborn](https://www.curseforge.com/minecraft/mc-mods/minecraft-comes-alive-reborn) and [Fantasy Armor (Medieval Series)](https://www.curseforge.com/minecraft/mc-mods/fantasy-armor).
     * Fixed a data-saving bug involving projectiles from [Spartan Weaponry](https://www.curseforge.com/minecraft/mc-mods/spartan-weaponry).

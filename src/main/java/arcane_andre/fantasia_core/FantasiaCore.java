@@ -1,9 +1,9 @@
 package arcane_andre.fantasia_core;
 
-import arcane_andre.fantasia_core.attribute.FantasiaAttributes;
 import arcane_andre.fantasia_core.block.ModBlocks;
 import arcane_andre.fantasia_core.block.entity.ModBlockEntities;
 import arcane_andre.fantasia_core.item.ModItems;
+import arcane_andre.fantasia_core.network.CombatNetwork;
 import com.mojang.logging.LogUtils;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
@@ -24,8 +24,8 @@ public class FantasiaCore {
         ModBlocks.BLOCKS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
-        FantasiaAttributes.register(modEventBus);
         modEventBus.addListener(this::addCreative);
+        CombatNetwork.register();
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {

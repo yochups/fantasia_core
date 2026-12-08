@@ -1,11 +1,8 @@
 package arcane_andre.fantasia_core.block;
 
-import arcane_andre.fantasia_core.FantasiaCore;
 import arcane_andre.fantasia_core.block.entity.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -22,7 +19,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
@@ -162,39 +158,9 @@ public class KnowledgeIdolBlock extends HorizontalDirectionalBlock implements En
     }
 
     @Override
-    @SuppressWarnings("deprecation")
-    public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hitResult) {
-        if (level.isClientSide) {
-            ClientAccess.openPlayerEXScreen();
-        }
-        return InteractionResult.sidedSuccess(level.isClientSide);
-    }
-
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(FACING, Y_POS);
     }
 
-    private static class ClientAccess {
-        private static void openPlayerEXScreen() {
-            try {
-                Class<?> screenClass = Class.forName("com.bibireden.playerex.ui.PlayerEXScreen");
-                Object screenInstance = screenClass.getDeclaredConstructor().newInstance();
-                try {
-                    java.lang.reflect.Method setScreenMethod = net.minecraft.client.Minecraft.getInstance()
-                            .getClass()
-                            .getMethod("setScreen", net.minecraft.client.gui.screens.Screen.class);
-                    setScreenMethod.invoke(net.minecraft.client.Minecraft.getInstance(), screenInstance);
-                } catch (NoSuchMethodException e) {
-                    java.lang.reflect.Method setScreenMoj = net.minecraft.client.Minecraft.getInstance()
-                            .getClass()
-                            .getMethod("m_91152_", net.minecraft.client.gui.screens.Screen.class);
-                    setScreenMoj.invoke(net.minecraft.client.Minecraft.getInstance(), screenInstance);
-                }
-            } catch (Exception e) {
-                FantasiaCore.LOGGER.error("[KnowledgeIdol] Error opening PlayerEX screen:", e);
-            }
-        }
-    }
 }

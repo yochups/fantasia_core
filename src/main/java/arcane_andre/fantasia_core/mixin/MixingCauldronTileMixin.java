@@ -1,6 +1,5 @@
 package arcane_andre.fantasia_core.mixin;
 
-import arcane_andre.fantasia_core.FantasiaCore;
 import net.joefoxe.hexerei.data.recipes.MixingCauldronRecipe;
 import net.joefoxe.hexerei.tileentity.MixingCauldronTile;
 import net.minecraft.world.SimpleContainer;
@@ -23,9 +22,9 @@ public abstract class MixingCauldronTileMixin {
     @Shadow public abstract ItemStack getItemStackInSlot(int slot);
     @Shadow public abstract FluidStack getFluidStack();
 
-    @Unique private int fantasia$fluidToConsume = 0;
-    @Unique private int fantasia$fluidBeforeCraft = 0;
-    @Unique private boolean fantasia$recipeFound = false;
+    @Unique private int fantasia$fluidToConsume;
+    @Unique private int fantasia$fluidBeforeCraft;
+    @Unique private boolean fantasia$recipeFound;
 
     /**
      * @author MrArcaneAndre
@@ -33,13 +32,14 @@ public abstract class MixingCauldronTileMixin {
      */
     @Inject(method = "craft", at = @At("HEAD"))
     private void captureFluidDataBeforeCraft(CallbackInfo ci) {
+        fantasia$recipeFound = false;
         if (this.craftDelay >= 100 && !this.crafted) {
             MixingCauldronTile tile = (MixingCauldronTile) (Object) this;
             Level world = tile.getLevel();
 
             if (world != null) {
                 SimpleContainer inv = new SimpleContainer(10);
-                for (int i = 0; i < 8; ++i) {
+                for (int i = 0; i < 9; ++i) {
                     inv.setItem(i, this.getItemStackInSlot(i));
                 }
 
@@ -56,10 +56,6 @@ public abstract class MixingCauldronTileMixin {
                     this.fantasia$fluidBeforeCraft = currentFluid.getAmount();
                     this.fantasia$recipeFound = true;
 
-                    // FantasiaCore.LOGGER.info("[FANTASIA] HEAD: Recipe detected. Current fluid: {}mb | Expected consumption: {}mb",
-                    //        this.fantasia$fluidBeforeCraft, this.fantasia$fluidToConsume);
-                } else {
-                    this.fantasia$recipeFound = false;
                 }
             }
         }
@@ -71,19 +67,19 @@ public abstract class MixingCauldronTileMixin {
      */
     @Inject(method = "craft", at = @At("TAIL"))
     private void adjustFluidConsumptionAfterCraft(CallbackInfo ci) {
-        if (this.fantasia$recipeFound) {
+        if (this.fantasia$recipeFound && this.crafted) {
             FluidStack currentFluid = this.getFluidStack();
             MixingCauldronTile tile = (MixingCauldronTile) (Object) this;
             Level world = tile.getLevel();
 
             int targetAmount = Math.max(0, this.fantasia$fluidBeforeCraft - this.fantasia$fluidToConsume);
 
-            if (currentFluid != null && !currentFluid.isEmpty()) {
-                int amountBeforeAdjustment = currentFluid.getAmount();
-                currentFluid.setAmount(targetAmount);
-
-                // FantasiaCore.LOGGER.info("[FANTASIA] TAIL: Fluid adjusted from {}mb to {}mb (Exact JSON target)",
-                //        amountBeforeAdjustment, targetAmount);
+            if (targetAmount == 0) {
+                tile.setFluidStack(FluidStack.EMPTY);
+            } else if (currentFluid != null && !currentFluid.isEmpty()) {
+                FluidStack remaining = currentFluid.copy();
+                remaining.setAmount(targetAmount);
+                tile.setFluidStack(remaining);
             }
 
             tile.setChanged();
@@ -92,9 +88,7 @@ public abstract class MixingCauldronTileMixin {
                 world.sendBlockUpdated(tile.getBlockPos(), tile.getBlockState(), tile.getBlockState(), 3);
             }
 
-            this.fantasia$recipeFound = false;
-            this.fantasia$fluidToConsume = 0;
-            this.fantasia$fluidBeforeCraft = 0;
         }
+        this.fantasia$recipeFound = false;
     }
 }
