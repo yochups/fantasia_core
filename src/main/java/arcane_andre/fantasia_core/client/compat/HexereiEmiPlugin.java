@@ -6,7 +6,6 @@ import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.forge.ForgeEmiStack;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
-import dev.emi.emi.api.render.EmiTexture;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
@@ -36,6 +35,7 @@ public class HexereiEmiPlugin implements EmiPlugin {
     private static final ResourceLocation FLUID_MIXING_TEXTURE = new ResourceLocation("hexerei", "textures/gui/fluid_mixing_gui_jei.png");
     private static final ResourceLocation MOON_PHASES_TEXTURE = new ResourceLocation("hexerei", "textures/gui/moon_phases.png");
     private static final ResourceLocation PESTLE_AND_MORTAR_TEXTURE = new ResourceLocation("hexerei", "textures/gui/pestle_and_mortar_jei.png");
+    private static final ResourceLocation DRYING_RACK_TEXTURE = new ResourceLocation("hexerei", "textures/gui/drying_rack_jei.png");
     private static final int[][] MIXING_POSITIONS = {{83, 18}, {105, 27}, {114, 49}, {105, 71}, {83, 80}, {61, 71}, {52, 49}, {61, 27}};
     private static final int[][] GRINDING_POSITIONS = {{11, 14}, {20, 36}, {42, 45}, {64, 36}, {73, 14}};
 
@@ -122,6 +122,8 @@ public class HexereiEmiPlugin implements EmiPlugin {
         for (PestleAndMortarRecipe recipe : registry.getRecipeManager().getAllRecipesFor(PestleAndMortarRecipe.Type.INSTANCE)) {
             registry.addRecipe(new GrindingRecipe(recipe));
         }
+
+        HexereiEmiRecipes.register(registry);
     }
 
     private record DryingRecipe(DryingRackRecipe recipe) implements EmiRecipe {
@@ -148,23 +150,35 @@ public class HexereiEmiPlugin implements EmiPlugin {
 
         @Override
         public int getDisplayWidth() {
-            return 80;
+            return 100;
         }
 
         @Override
         public int getDisplayHeight() {
-            return 36;
+            return 53;
         }
 
         @Override
         public void addWidgets(WidgetHolder widgets) {
-            List<EmiIngredient> inputs = getInputs();
-            for (int i = 0; i < inputs.size(); ++i) {
-                widgets.addSlot(inputs.get(i), i * 18, 3);
-            }
-            widgets.addTexture(EmiTexture.EMPTY_ARROW, 25, 4);
-            widgets.addSlot(getOutputs().get(0), 59, 3).recipeContext(this);
-            widgets.addText(Component.literal(recipe.getDryingTime() / 20 + "s"), 40, 25, 0x777777, true);
+            widgets.addTexture(DRYING_RACK_TEXTURE, 0, 0, 100, 53, 0, 0);
+            widgets.addSlot(getInputs().get(0), 14, 16).drawBack(false);
+            widgets.addSlot(getOutputs().get(0), 70, 16).drawBack(false).recipeContext(this);
+            int dryingTime = recipe.getDryingTime();
+            String seconds = dryingTime % 20 == 0 ? Integer.toString(dryingTime / 20)
+                    : Float.toString(dryingTime / 20.0F);
+            widgets.addDrawable(0, 0, 100, 53, (graphics, x, y, delta) -> {
+                graphics.pose().pushPose();
+                graphics.pose().translate(x, y, 0);
+                graphics.pose().scale(0.6F, 0.6F, 1.0F);
+                graphics.drawString(Minecraft.getInstance().font, recipe.getOutput().getHoverName(),
+                        8, 7, 0x404040, false);
+                graphics.drawString(Minecraft.getInstance().font,
+                        Component.translatable("gui.jei.category.dipper.dry_time_1"), 10, 68, 0x808080, false);
+                graphics.drawString(Minecraft.getInstance().font,
+                        Component.translatable("gui.jei.category.dipper.resultSeconds", seconds),
+                        92, 68, 0x808080, false);
+                graphics.pose().popPose();
+            });
         }
     }
 
