@@ -22,7 +22,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fml.ModList;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -89,10 +88,6 @@ public class HexereiEmiPlugin implements EmiPlugin {
 
         for (DryingRackRecipe recipe : registry.getRecipeManager().getAllRecipesFor(DryingRackRecipe.Type.INSTANCE)) {
             registry.addRecipe(new DryingRecipe(recipe));
-        }
-
-        if (ModList.get().isLoaded("jei")) {
-            return;
         }
 
         registry.addCategory(ITEM_MIXING);

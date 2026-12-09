@@ -23,6 +23,7 @@
     "HoveringHurricaneDamageMixin",
     "IceSpikeDamageMixin",
     "KingsAndMonstersMerchantMixin",
+    "KingsAndMonstersStructureTitleMixin",
     "KingsAndMonstersTributeMixin",
     "LegendaryAreaDamageMixin",
     "LegendaryBeamDamageMixin",
