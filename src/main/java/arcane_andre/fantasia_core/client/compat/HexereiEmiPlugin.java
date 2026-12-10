@@ -10,6 +10,7 @@ import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.forge.ForgeEmiStack;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
+import dev.emi.emi.api.render.EmiRenderable;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
@@ -36,6 +37,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.Block;
@@ -74,7 +76,7 @@ public class HexereiEmiPlugin implements EmiPlugin {
     };
 
     private static final EmiRecipeCategory ITEM_MIXING = new EmiRecipeCategory(
-            new ResourceLocation("hexerei", "mixingcauldron"), EmiStack.of(ModBlocks.MIXING_CAULDRON.get())) {
+            new ResourceLocation("hexerei", "mixingcauldron"), mixingIcon(0)) {
         @Override
         public Component getName() {
             return Component.literal("Item Mixing");
@@ -82,7 +84,7 @@ public class HexereiEmiPlugin implements EmiPlugin {
     };
 
     private static final EmiRecipeCategory FLUID_MIXING = new EmiRecipeCategory(
-            new ResourceLocation("hexerei", "fluid_mixing"), EmiStack.of(ModBlocks.MIXING_CAULDRON.get())) {
+            new ResourceLocation("hexerei", "fluid_mixing"), mixingIcon(1)) {
         @Override
         public Component getName() {
             return Component.translatable("gui.jei.category.fluid_mixing");
@@ -90,7 +92,7 @@ public class HexereiEmiPlugin implements EmiPlugin {
     };
 
     private static final EmiRecipeCategory POTION_MIXING = new EmiRecipeCategory(
-            new ResourceLocation("hexerei", "potion_mixing"), EmiStack.of(ModBlocks.MIXING_CAULDRON.get())) {
+            new ResourceLocation("hexerei", "potion_mixing"), mixingIcon(2)) {
         @Override
         public Component getName() {
             return Component.translatable("gui.jei.category.potion_mixing");
@@ -438,6 +440,7 @@ public class HexereiEmiPlugin implements EmiPlugin {
         float wholeScale = moon == MoonPhases.MoonCondition.NONE ? 1.0F : 0.75F;
         BlockState cauldron = ModBlocks.MIXING_CAULDRON.get().defaultBlockState().setValue(MixingCauldron.GUI_RENDER, true);
         PoseStack pose = graphics.pose();
+        RenderSystem.enableDepthTest();
         RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
         RenderSystem.enableBlend();
         pose.pushPose();
@@ -547,5 +550,64 @@ public class HexereiEmiPlugin implements EmiPlugin {
                     net.minecraft.world.item.ItemDisplayContext.NONE, pose, buffer, LightTexture.FULL_BRIGHT,
                     OverlayTexture.NO_OVERLAY);
         }
+    }
+
+    private static EmiRenderable mixingIcon(int type) {
+        return (graphics, x, y, delta) -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.level == null) {
+                graphics.renderItem(new ItemStack(ModBlocks.MIXING_CAULDRON.get()), x, y);
+                return;
+            }
+            FluidStack fluid = FluidStack.EMPTY;
+            ItemStack overlay = type == 1 ? new ItemStack(Items.WATER_BUCKET) : new ItemStack(Items.POTION);
+            if (type == 0) {
+                List<MixingCauldronRecipe> recipes = minecraft.level.getRecipeManager()
+                        .getAllRecipesFor(MixingCauldronRecipe.Type.INSTANCE);
+                if (!recipes.isEmpty()) {
+                    MixingCauldronRecipe recipe = recipes.get((int) (Hexerei.getClientTicks() / 200) % recipes.size());
+                    fluid = recipe.getLiquid();
+                    overlay = recipe.getOutput();
+                }
+            } else {
+                List<FluidMixingRecipe> recipes = type == 1 ? minecraft.level.getRecipeManager()
+                        .getAllRecipesFor(FluidMixingRecipe.Type.INSTANCE) : PotionMixingRecipes.ALL;
+                if (recipes != null && !recipes.isEmpty()) {
+                    fluid = recipes.get((int) (Hexerei.getClientTicks() / 200) % recipes.size()).getLiquid();
+                }
+            }
+
+            PoseStack pose = graphics.pose();
+            MultiBufferSource.BufferSource buffer = minecraft.renderBuffers().bufferSource();
+            pose.pushPose();
+            pose.translate(x, y, 0);
+            pose.mulPoseMatrix(new Matrix4f().scale(1, -1, 1));
+            pose.translate(2.0F, -13.0F, 0.0F);
+            pose.scale(10.0F, 10.0F, 10.0F);
+            pose.mulPose(Axis.XP.rotationDegrees(20.0F));
+            pose.mulPose(Axis.YP.rotationDegrees(30.0F));
+            RenderSystem.enableDepthTest();
+            RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+            RenderSystem.enableBlend();
+            BlockState cauldron = ModBlocks.MIXING_CAULDRON.get().defaultBlockState()
+                    .setValue(MixingCauldron.GUI_RENDER, true);
+            renderMixingBlock(pose, buffer, cauldron, 0xFF404040);
+            if (!fluid.isEmpty()) {
+                MixingCauldronRenderer.renderFluidGUI(pose, buffer, fluid, 1.0F, 1.0F, OverlayTexture.NO_OVERLAY);
+            }
+            pose.popPose();
+            if (!overlay.isEmpty()) {
+                pose.pushPose();
+                pose.translate(x + 14.0F, y + 14.0F, 100.0F);
+                pose.scale(8.0F, 8.0F, 8.0F);
+                pose.last().normal().rotate(Axis.YP.rotationDegrees(-45.0F));
+                minecraft.getItemRenderer().renderStatic(overlay, ItemDisplayContext.GUI, LightTexture.FULL_BRIGHT,
+                        OverlayTexture.NO_OVERLAY, pose, buffer, minecraft.level, 1);
+                pose.popPose();
+            }
+            buffer.endBatch();
+            RenderSystem.enableDepthTest();
+            Lighting.setupFor3DItems();
+        };
     }
 }
