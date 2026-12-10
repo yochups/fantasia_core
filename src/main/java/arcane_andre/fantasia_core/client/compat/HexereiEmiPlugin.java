@@ -1,5 +1,9 @@
 package arcane_andre.fantasia_core.client.compat;
 
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
@@ -9,7 +13,9 @@ import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
+import net.joefoxe.hexerei.Hexerei;
 import net.joefoxe.hexerei.block.ModBlocks;
+import net.joefoxe.hexerei.block.custom.MixingCauldron;
 import net.joefoxe.hexerei.data.recipes.DryingRackRecipe;
 import net.joefoxe.hexerei.data.recipes.FluidMixingRecipe;
 import net.joefoxe.hexerei.data.recipes.MixingCauldronRecipe;
@@ -17,11 +23,32 @@ import net.joefoxe.hexerei.data.recipes.MoonPhases;
 import net.joefoxe.hexerei.data.recipes.PestleAndMortarRecipe;
 import net.joefoxe.hexerei.fluid.PotionMixingRecipes;
 import net.joefoxe.hexerei.util.HexereiTags;
+import net.joefoxe.hexerei.tileentity.renderer.MixingCauldronRenderer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import net.minecraftforge.client.model.data.ModelData;
+import net.minecraftforge.common.Tags;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.registries.ForgeRegistries;
+import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -286,8 +313,8 @@ public class HexereiEmiPlugin implements EmiPlugin {
             if (recipe.getFluidLevelsConsumed() != 0) {
                 input.setAmount(Math.max(0, Math.min(2000, recipe.getFluidLevelsConsumed())));
             }
-            addMixingInputs(widgets, recipe.getIngredients().stream().map(EmiIngredient::of).toList(),
-                    input, recipe.getHeatCondition(), recipe.getMoonCondition());
+            addMixingInputs(widgets, recipe.getIngredients(), input, recipe.getLiquidOutput(), recipe.getOutput(),
+                    recipe.getFluidLevelsConsumed(), recipe.getHeatCondition(), recipe.getMoonCondition());
             widgets.addSlot(getOutputs().get(0), 156, convertsFluid ? 30 : 49).drawBack(false).recipeContext(this);
             if (convertsFluid) {
                 widgets.addTexture(ITEM_MIXING_TEXTURE, 152, 71, 12, 10, 238, 50);
@@ -337,8 +364,8 @@ public class HexereiEmiPlugin implements EmiPlugin {
             EmiStack output = getOutputs().get(0);
             addMixingFrame(widgets, FLUID_MIXING_TEXTURE, output.getName(),
                     changesFluid(recipe.getLiquid(), recipe.getLiquidOutput()));
-            addMixingInputs(widgets, recipe.getIngredients().stream().map(EmiIngredient::of).toList(),
-                    recipe.getLiquid(), recipe.getHeatCondition(), MoonPhases.MoonCondition.NONE);
+            addMixingInputs(widgets, recipe.getIngredients(), recipe.getLiquid(), recipe.getLiquidOutput(), ItemStack.EMPTY,
+                    0, recipe.getHeatCondition(), MoonPhases.MoonCondition.NONE);
             widgets.addTexture(FLUID_MIXING_TEXTURE, 152, 51, 12, 10, 238, 50);
             widgets.addTank(output, 152, 51, 12, 10, 2000).drawBack(false).recipeContext(this);
         }
@@ -363,27 +390,27 @@ public class HexereiEmiPlugin implements EmiPlugin {
         }
     }
 
-    private static void addMixingInputs(WidgetHolder widgets, List<EmiIngredient> ingredients, FluidStack fluid,
-                                        FluidMixingRecipe.HeatCondition heat, MoonPhases.MoonCondition moon) {
+    private static void addMixingInputs(WidgetHolder widgets, List<Ingredient> ingredients, FluidStack fluid, FluidStack outputFluid,
+                                        ItemStack outputItem, int fluidConsumed, FluidMixingRecipe.HeatCondition heat,
+                                        MoonPhases.MoonCondition moon) {
         if (!fluid.isEmpty()) {
             widgets.addTank(ForgeEmiStack.of(fluid), 20, 57, 16, 32, 2000).drawBack(false);
         }
+        Block heatSource = Blocks.AIR;
+        if (ForgeRegistries.BLOCKS.tags() != null) {
+            heatSource = ForgeRegistries.BLOCKS.tags().getTag(HexereiTags.Blocks.HEAT_SOURCES)
+                    .getRandomElement(RandomSource.create()).orElse(Blocks.AIR);
+        }
+        Block finalHeatSource = heatSource;
+        widgets.addDrawable(0, 0, 186, 109, (graphics, mouseX, mouseY, delta) ->
+                renderMixingCauldron(graphics, ingredients, fluid, outputFluid, outputItem, fluidConsumed,
+                        heat, moon, finalHeatSource));
         if (heat != FluidMixingRecipe.HeatCondition.NONE) {
-            widgets.addSlot(EmiIngredient.of(HexereiTags.Blocks.HEAT_SOURCES), 80, 72).drawBack(false)
-                    .appendTooltip(Component.translatable("tooltip.hexerei.heat_source"));
+            widgets.addTooltipText(List.of(Component.translatable("tooltip.hexerei.heat_source")), 79, 59, 24, 18);
         }
 
-        ItemStack cauldron = new ItemStack(ModBlocks.MIXING_CAULDRON.get());
-        widgets.addDrawable(59, 31, 58, 55, (graphics, mouseX, mouseY, delta) -> {
-            graphics.pose().pushPose();
-            graphics.pose().translate(5, 2, 50);
-            graphics.pose().scale(3.0F, 3.0F, 3.0F);
-            graphics.renderItem(cauldron, 0, 0);
-            graphics.pose().popPose();
-        });
-
         for (int i = 0; i < ingredients.size() && i < MIXING_POSITIONS.length; ++i) {
-            widgets.addSlot(ingredients.get(i), MIXING_POSITIONS[i][0], MIXING_POSITIONS[i][1]).drawBack(false);
+            widgets.addSlot(EmiIngredient.of(ingredients.get(i)), MIXING_POSITIONS[i][0], MIXING_POSITIONS[i][1]).drawBack(false);
         }
         if (moon != MoonPhases.MoonCondition.NONE) {
             int index = switch (moon) {
@@ -399,6 +426,126 @@ public class HexereiEmiPlugin implements EmiPlugin {
             };
             widgets.addTexture(MOON_PHASES_TEXTURE, 84, 38, 8, 8, 12 + index % 4 * 32, 12 + index / 4 * 32);
             widgets.addTooltipText(List.of(Component.translatable(moon.getNameTranslated())), 80, 35, 16, 16);
+        }
+    }
+
+    private static void renderMixingCauldron(GuiGraphics graphics, List<Ingredient> ingredients, FluidStack input,
+                                             FluidStack output, ItemStack outputItem, int fluidConsumed,
+                                             FluidMixingRecipe.HeatCondition heat, MoonPhases.MoonCondition moon,
+                                             Block heatSource) {
+        Minecraft minecraft = Minecraft.getInstance();
+        boolean heated = heat != FluidMixingRecipe.HeatCondition.NONE;
+        float wholeScale = moon == MoonPhases.MoonCondition.NONE ? 1.0F : 0.75F;
+        BlockState cauldron = ModBlocks.MIXING_CAULDRON.get().defaultBlockState().setValue(MixingCauldron.GUI_RENDER, true);
+        PoseStack pose = graphics.pose();
+        RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+        RenderSystem.enableBlend();
+        pose.pushPose();
+        pose.translate(heated ? 75.0F : 70.0F, heated ? 67.0F : 73.0F, 100.0F);
+        pose.translate(8.0F / wholeScale, -8.0F / wholeScale, 0.0F);
+        if (wholeScale != 1.0F) {
+            pose.translate(0.0F, 4.0F / wholeScale, 0.0F);
+        }
+        float scale = (heated ? 16.0F : 20.0F) * wholeScale;
+        pose.scale(scale, scale, scale);
+        pose.mulPoseMatrix(new Matrix4f().scale(1, -1, 1));
+        if (heated) {
+            pose.translate(0.5F, 0.0F, 0.5F);
+        }
+        pose.mulPose(Axis.XP.rotationDegrees(20.0F));
+        pose.mulPose(Axis.YP.rotationDegrees(30.0F));
+        if (heated) {
+            pose.translate(-0.5F, 0.0F, -0.5F);
+        }
+
+        MultiBufferSource.BufferSource buffer = minecraft.renderBuffers().bufferSource();
+        Lighting.setupFor3DItems();
+        if (heated) {
+            pose.last().normal().rotate(Axis.YP.rotationDegrees(-45.0F));
+        }
+        renderMixingBlock(pose, buffer, cauldron, heated ? 0xFFFFFFFF : 0xFF404040);
+        if (heated && heatSource != Blocks.AIR) {
+            pose.pushPose();
+            pose.translate(0.0F, -1.0F, 0.0F);
+            BlockState source = heatSource.defaultBlockState();
+            if (heatSource instanceof LiquidBlock liquid) {
+                MixingCauldronRenderer.renderFluidBlockGUI(pose, buffer,
+                        new FluidStack(liquid.getFluid(), 2000), 1.0F, OverlayTexture.NO_OVERLAY);
+            }
+            renderMixingBlock(pose, buffer, source, 0xFFFFFFFF);
+            pose.popPose();
+        }
+
+        float ticks = Hexerei.getClientTicks();
+        float craftPercent = ticks % 100 / 100.0F;
+        boolean showOutput = ticks % 200 >= 100;
+        FluidStack shown = showOutput && !output.isEmpty() ? output : input;
+        float fill = showOutput ? 1.0F - Math.min(1.0F, fluidConsumed / 2000.0F) * craftPercent : 1.0F;
+        if (!shown.isEmpty()) {
+            if (shown.getFluid().is(Tags.Fluids.GASEOUS)) {
+                MixingCauldronRenderer.renderFluidGUI(pose, buffer, shown, fill, 1.0F, OverlayTexture.NO_OVERLAY);
+            } else {
+                MixingCauldronRenderer.renderFluidGUI(pose, buffer, shown, 1.0F, fill, OverlayTexture.NO_OVERLAY);
+            }
+        }
+        if (minecraft.level != null) {
+            float height = MixingCauldronRenderer.MIN_Y + (MixingCauldronRenderer.MAX_Y - MixingCauldronRenderer.MIN_Y) * fill;
+            if (showOutput && !outputItem.isEmpty()) {
+                pose.pushPose();
+                pose.translate(0.5F, height + 1.0F / 256.0F, 0.5F);
+                pose.mulPose(Axis.YP.rotationDegrees(45.0F - (1.0F - craftPercent) * (1.0F - craftPercent) * 720.0F));
+                pose.mulPose(Axis.XP.rotationDegrees(85.0F));
+                pose.scale(0.4F, 0.4F, 0.4F);
+                minecraft.getItemRenderer().renderStatic(outputItem, ItemDisplayContext.FIXED, LightTexture.FULL_BRIGHT,
+                        OverlayTexture.NO_OVERLAY, pose, buffer, minecraft.level, 1);
+                pose.popPose();
+            } else if (!showOutput) {
+                for (int i = 0; i < ingredients.size(); ++i) {
+                    ItemStack[] items = ingredients.get(i).getItems();
+                    if (items.length == 0) {
+                        continue;
+                    }
+                    ItemStack item = items[(int) (Hexerei.getClientTicksWithoutPartial() / 40) % items.length];
+                    if (item.isEmpty()) {
+                        continue;
+                    }
+                    pose.pushPose();
+                    pose.translate(0.5F, height + 1.0F / 256.0F, 0.5F);
+                    double rotation = 0.8D * i + craftPercent * 20.0F * craftPercent;
+                    pose.translate(Math.sin(rotation) / (3.5F + craftPercent * craftPercent * 10.0F),
+                            Math.sin(Math.PI * ticks / 30.0D + i * 20.0D) * 0.02D,
+                            Math.cos(rotation) / (3.5F + craftPercent * craftPercent * 10.0F));
+                    pose.mulPose(Axis.YP.rotationDegrees(45.0F * i - 1.0F));
+                    pose.mulPose(Axis.XP.rotationDegrees(82.5F));
+                    pose.scale(0.4F * (1.0F - craftPercent * 0.5F),
+                            0.4F * (1.0F - craftPercent * 0.5F), 0.4F * (1.0F - craftPercent * 0.5F));
+                    minecraft.getItemRenderer().renderStatic(item, ItemDisplayContext.FIXED, LightTexture.FULL_BRIGHT,
+                            OverlayTexture.NO_OVERLAY, pose, buffer, minecraft.level, 1);
+                    pose.popPose();
+                }
+            }
+        }
+        pose.popPose();
+        Lighting.setupFor3DItems();
+        buffer.endBatch();
+        RenderSystem.enableDepthTest();
+    }
+
+    private static void renderMixingBlock(PoseStack pose, MultiBufferSource buffer, BlockState state, int color) {
+        if (state.getRenderShape() == RenderShape.MODEL) {
+            BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
+            float red = (color >> 16 & 255) / 255.0F;
+            float green = (color >> 8 & 255) / 255.0F;
+            float blue = (color & 255) / 255.0F;
+            dispatcher.getModelRenderer().renderModel(pose.last(), buffer.getBuffer(ItemBlockRenderTypes.getRenderType(state, false)),
+                    state, dispatcher.getBlockModel(state), red, green, blue, LightTexture.FULL_BRIGHT,
+                    OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
+        } else if (state.getRenderShape() == RenderShape.ENTITYBLOCK_ANIMATED) {
+            ItemStack stack = new ItemStack(state.getBlock());
+            pose.translate(0.2F, -0.1F, -0.1F);
+            IClientItemExtensions.of(stack.getItem()).getCustomRenderer().renderByItem(stack,
+                    net.minecraft.world.item.ItemDisplayContext.NONE, pose, buffer, LightTexture.FULL_BRIGHT,
+                    OverlayTexture.NO_OVERLAY);
         }
     }
 }
