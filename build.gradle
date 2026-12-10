@@ -79,7 +79,7 @@ dependencies {
     compileOnly fg.deobf(files("libs/hexerei-0.4.2.3.jar"))
     compileOnly fg.deobf(files("libs/legendarymonsters-2.2.4-MC-1.20.1.jar"))
     compileOnly fg.deobf(files("libs/autohud-8.7+1.20.1-forge.jar"))
-    compileOnly fg.deobf(files("libs/emi-1.1.24+1.20.1+forge.jar"))
+    compileOnly fg.deobf(files("libs/toomanyrecipeviewers-0.9.0+mc.20.1.jar"))
     compileOnly fg.deobf(files("libs/irons_spellbooks-1.20.1-3.15.6.jar"))
     compileOnly fg.deobf(files("libs/bettercombat-forge-1.9.0+1.20.1.jar"))
     compileOnly fg.deobf(files("libs/mobplayeranimator-forge-1.20.1-1.3.3-all.jar"))
