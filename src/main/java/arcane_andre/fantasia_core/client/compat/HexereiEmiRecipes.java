@@ -218,9 +218,8 @@ class HexereiEmiRecipes {
     }
 
     private static void addSmallText(WidgetHolder widgets, Component text, int x, int y, int color) {
-        widgets.addDrawable(x, y, 90, 8, (graphics, left, top, delta) -> {
+        widgets.addDrawable(x, y, 90, 8, (graphics, mouseX, mouseY, delta) -> {
             graphics.pose().pushPose();
-            graphics.pose().translate(left, top, 0);
             graphics.pose().scale(0.6F, 0.6F, 1.0F);
             graphics.drawString(Minecraft.getInstance().font, text, 0, 0, color, false);
             graphics.pose().popPose();

@@ -161,9 +161,8 @@ public class HexereiEmiPlugin implements EmiPlugin {
             int dryingTime = recipe.getDryingTime();
             String seconds = dryingTime % 20 == 0 ? Integer.toString(dryingTime / 20)
                     : Float.toString(dryingTime / 20.0F);
-            widgets.addDrawable(0, 0, 100, 53, (graphics, x, y, delta) -> {
+            widgets.addDrawable(0, 0, 100, 53, (graphics, mouseX, mouseY, delta) -> {
                 graphics.pose().pushPose();
-                graphics.pose().translate(x, y, 0);
                 graphics.pose().scale(0.6F, 0.6F, 1.0F);
                 graphics.drawString(Minecraft.getInstance().font, recipe.getOutput().getHoverName(),
                         8, 7, 0x404040, false);
@@ -220,9 +219,8 @@ public class HexereiEmiPlugin implements EmiPlugin {
                 widgets.addSlot(inputs.get(i), GRINDING_POSITIONS[i][0], GRINDING_POSITIONS[i][1]).drawBack(false);
             }
             widgets.addSlot(getOutputs().get(0), 117, 31).drawBack(false).recipeContext(this);
-            widgets.addDrawable(0, 0, 143, 80, (graphics, x, y, delta) -> {
+            widgets.addDrawable(0, 0, 143, 80, (graphics, mouseX, mouseY, delta) -> {
                 graphics.pose().pushPose();
-                graphics.pose().translate(x, y, 0);
                 graphics.pose().scale(0.6F, 0.6F, 1.0F);
                 graphics.drawString(Minecraft.getInstance().font, recipe.getOutput().getHoverName(),
                         8, 7, 0x404040, false);
@@ -355,9 +353,8 @@ public class HexereiEmiPlugin implements EmiPlugin {
         widgets.addTexture(texture, 138, 16, 47, 82, 209, convertsFluid ? 146 : 64);
         widgets.addText(name, 7, 4, 0x404040, false);
         if (convertsFluid) {
-            widgets.addDrawable(139, 57, 47, 8, (graphics, x, y, delta) -> {
+            widgets.addDrawable(139, 57, 47, 8, (graphics, mouseX, mouseY, delta) -> {
                 graphics.pose().pushPose();
-                graphics.pose().translate(x, y, 0);
                 graphics.pose().scale(0.6F, 0.6F, 1.0F);
                 graphics.drawString(Minecraft.getInstance().font,
                         Component.translatable("gui.jei.category.mixing_cauldron.convert_fluid"), 0, 0, 0x404040, false);
@@ -377,9 +374,9 @@ public class HexereiEmiPlugin implements EmiPlugin {
         }
 
         ItemStack cauldron = new ItemStack(ModBlocks.MIXING_CAULDRON.get());
-        widgets.addDrawable(59, 31, 58, 55, (graphics, x, y, delta) -> {
+        widgets.addDrawable(59, 31, 58, 55, (graphics, mouseX, mouseY, delta) -> {
             graphics.pose().pushPose();
-            graphics.pose().translate(x + 5, y + 2, 50);
+            graphics.pose().translate(5, 2, 50);
             graphics.pose().scale(3.0F, 3.0F, 3.0F);
             graphics.renderItem(cauldron, 0, 0);
             graphics.pose().popPose();
