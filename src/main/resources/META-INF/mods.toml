@@ -90,6 +90,13 @@ ordering="AFTER"
 side="BOTH"
 
 [[dependencies.fantasia_core]]
+modId="overgeared"
+mandatory=true
+versionRange="[1,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.fantasia_core]]
 modId="hexerei"
 mandatory=true
 versionRange="[1,)"

@@ -37,6 +37,9 @@
     "LivingArmorDamageMixin",
     "MixingCauldronTileMixin",
     "ObliteratorCloneDamageMixin",
+    "OvergearedAnvilMixin",
+    "OvergearedKnappingMenuMixin",
+    "OvergearedKnappingRecipeAccessor",
     "PossessedPaladinDamageMixin",
     "QuarkCompatMixin",
     "RespawnAnchorBlockMixin",
@@ -45,6 +48,7 @@
     "SoulAreaDamageMixin",
     "SoulProjectileDamageMixin",
     "SoulStrikeDamageMixin",
+    "SwordBlockingHandlerMixin",
     "ThrowingWeaponEntityMixin",
     "TornadoDamageMixin",
     "WitheredAbominationDamageMixin",
@@ -59,6 +63,8 @@
     "client.MCAArmorBreastFixMixin",
     "client.MCAVillagerArmorBreastFixMixin",
     "client.PoseSubStackMixin",
+    "client.OvergearedAnvilMinigameMixin",
+    "client.OvergearedKnappingPacketMixin",
     "client.SkirmisherModelMixin"
   ],
   "injectors": {

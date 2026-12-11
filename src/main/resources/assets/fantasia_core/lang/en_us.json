@@ -1,4 +1,7 @@
 {
   "block.fantasia_core.knowledge_idol": "Idol of Knowledge",
-  "item.fantasia_core.knowledge_idol": "Idol of Knowledge"
+  "item.fantasia_core.knowledge_idol": "Idol of Knowledge",
+  "attribute.name.fantasia_core.smithing_efficiency": "Smithing Efficiency",
+  "attribute.name.fantasia_core.forging_precision": "Forging Precision",
+  "attribute.name.fantasia_core.knapping_efficiency": "Knapping Efficiency"
 }
