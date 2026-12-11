@@ -80,6 +80,17 @@ public class StaggerEvents {
         }
     }
 
+    public static void staggerAfterParry(LivingEntity target) {
+        if (!CombatConfig.STAGGER_ENABLED.get() || !CombatConfig.STAGGER_RIPOSTE_ENABLED.get()
+                || target.level().isClientSide || target instanceof Player) {
+            return;
+        }
+        long now = target.level().getGameTime();
+        if (target.getPersistentData().getLong(UNTIL) <= now) {
+            stagger(target, now);
+        }
+    }
+
     private static void resetWindow(CompoundTag data, long now, String lastHit) {
         if (!data.contains(WINDOW_START)
                 || now < data.getLong(WINDOW_START)

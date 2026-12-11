@@ -23,6 +23,8 @@ public class ParryEvents {
     private static final String CAPACITY = "fantasia_core.parry_capacity";
     private static final String LAST_PARRY = "fantasia_core.last_parry";
     private static final String SPEED_UNTIL = "fantasia_core.parry_speed_until";
+    private static final String RIPOSTE_TARGET = "fantasia_core.riposte_target";
+    private static final String RIPOSTE_UNTIL = "fantasia_core.riposte_until";
     private static final UUID SPEED_MODIFIER = UUID.fromString("6e6d5914-793e-4b9c-a60b-59dfb6960f23");
     private static float clientCapacity = 1.0F;
 
@@ -63,6 +65,12 @@ public class ParryEvents {
         }
         if (attacker != null) {
             StaggerEvents.countParry(attacker);
+            if (CombatConfig.STAGGER_ENABLED.get() && CombatConfig.STAGGER_RIPOSTE_ENABLED.get()
+                    && !(attacker instanceof Player)) {
+                player.getPersistentData().putString(RIPOSTE_TARGET, attacker.getUUID().toString());
+                player.getPersistentData().putLong(RIPOSTE_UNTIL,
+                        player.level().getGameTime() + CombatConfig.STAGGER_RIPOSTE_WINDOW_TICKS.get());
+            }
         }
         CombatNetwork.sendShake(player, Math.min(2.0F, 0.35F + damage * 0.04F), 8);
     }
@@ -76,6 +84,16 @@ public class ParryEvents {
         if (!(event.getSource().getDirectEntity() instanceof ServerPlayer player)
                 || event.getEntity() == player || event.getAmount() <= 0.0F) {
             return;
+        }
+        CompoundTag data = player.getPersistentData();
+        LivingEntity target = event.getEntity();
+        if (data.contains(RIPOSTE_TARGET)
+                && data.getString(RIPOSTE_TARGET).equals(target.getUUID().toString())) {
+            if (data.getLong(RIPOSTE_UNTIL) > player.level().getGameTime()) {
+                StaggerEvents.staggerAfterParry(target);
+            }
+            data.remove(RIPOSTE_TARGET);
+            data.remove(RIPOSTE_UNTIL);
         }
         removeSpeedBonus(player);
         if (!(event.getEntity() instanceof ServerPlayer) && CombatConfig.PARRY_ENABLED.get()
@@ -93,6 +111,10 @@ public class ParryEvents {
         CompoundTag data = player.getPersistentData();
         if (data.contains(SPEED_UNTIL) && data.getLong(SPEED_UNTIL) <= player.level().getGameTime()) {
             removeSpeedBonus(player);
+        }
+        if (data.contains(RIPOSTE_UNTIL) && data.getLong(RIPOSTE_UNTIL) <= player.level().getGameTime()) {
+            data.remove(RIPOSTE_TARGET);
+            data.remove(RIPOSTE_UNTIL);
         }
         if (CombatConfig.PARRY_ENABLED.get() && data.contains(CAPACITY)
                 && player.level().getGameTime() - data.getLong(LAST_PARRY) >= CombatConfig.PARRY_RECHARGE_DELAY_TICKS.get()) {

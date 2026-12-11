@@ -14,6 +14,8 @@ public class CombatConfig {
     public static final ForgeConfigSpec.IntValue STAGGER_BASE_PARRIES;
     public static final ForgeConfigSpec.DoubleValue STAGGER_HEALTH_PER_PARRY;
     public static final ForgeConfigSpec.DoubleValue STAGGER_DAMAGE_MULTIPLIER;
+    public static final ForgeConfigSpec.BooleanValue STAGGER_RIPOSTE_ENABLED;
+    public static final ForgeConfigSpec.IntValue STAGGER_RIPOSTE_WINDOW_TICKS;
     public static final ForgeConfigSpec.BooleanValue PARRY_ENABLED;
     public static final ForgeConfigSpec.DoubleValue PARRY_CAPACITY;
     public static final ForgeConfigSpec.IntValue PARRY_RECHARGE_DELAY_TICKS;
@@ -34,6 +36,8 @@ public class CombatConfig {
         STAGGER_BASE_PARRIES = builder.defineInRange("base_parries", 2, 1, 100);
         STAGGER_HEALTH_PER_PARRY = builder.defineInRange("health_per_extra_parry", 100.0, 1.0, 10000.0);
         STAGGER_DAMAGE_MULTIPLIER = builder.defineInRange("damage_multiplier", 1.25, 1.0, 10.0);
+        STAGGER_RIPOSTE_ENABLED = builder.define("riposte_enabled", true);
+        STAGGER_RIPOSTE_WINDOW_TICKS = builder.defineInRange("riposte_window_ticks", 40, 1, 1200);
         builder.pop();
 
         builder.push("parry");
