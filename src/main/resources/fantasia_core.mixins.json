@@ -64,6 +64,7 @@
     "client.MCAVillagerArmorBreastFixMixin",
     "client.PoseSubStackMixin",
     "client.OvergearedAnvilMinigameMixin",
+    "client.OvergearedAnvilHitMixin",
     "client.OvergearedKnappingPacketMixin",
     "client.SkirmisherModelMixin"
   ],

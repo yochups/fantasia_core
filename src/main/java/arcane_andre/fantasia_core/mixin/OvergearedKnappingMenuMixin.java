@@ -21,7 +21,7 @@ public abstract class OvergearedKnappingMenuMixin {
 
     @Shadow @Final private Container craftingGrid;
     @Shadow @Final private Container resultContainer;
-    @Shadow @Final private Level level;
+    @Shadow @Final private Level world;
     @Shadow @Final private RecipeManager recipeManager;
     @Shadow @Final private Player player;
     @Shadow private ItemStack inputRock;
@@ -30,7 +30,7 @@ public abstract class OvergearedKnappingMenuMixin {
     @Inject(method = "updateResult", at = @At("TAIL"))
     private void fantasia$allowFewerChips(CallbackInfo ci) {
         int allowance = (int) player.getAttributeValue(OvergearedAttributes.KNAPPING_EFFICIENCY.get());
-        if (level.isClientSide || allowance <= 0 || !rockConsumed || !resultContainer.getItem(0).isEmpty()) {
+        if (world.isClientSide || allowance <= 0 || !rockConsumed || !resultContainer.getItem(0).isEmpty()) {
             return;
         }
         for (RockKnappingRecipe recipe : recipeManager.getAllRecipesFor(ModRecipeTypes.KNAPPING.get())) {
@@ -42,7 +42,7 @@ public abstract class OvergearedKnappingMenuMixin {
             for (int y = 0; y <= 3 - pattern.length; ++y) {
                 for (int x = 0; x <= 3 - pattern[0].length; ++x) {
                     if (matches(pattern, x, y, false, allowance) || mirrored && matches(pattern, x, y, true, allowance)) {
-                        resultContainer.setItem(0, recipe.getResultItem(level.registryAccess()).copy());
+                        resultContainer.setItem(0, recipe.getResultItem(world.registryAccess()).copy());
                         ((RockKnappingMenu) (Object) this).broadcastChanges();
                         return;
                     }

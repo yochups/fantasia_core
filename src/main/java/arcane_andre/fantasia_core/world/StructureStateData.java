@@ -6,6 +6,8 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.HashMap;
@@ -14,6 +16,7 @@ import java.util.Optional;
 
 public class StructureStateData extends SavedData {
 
+    private static final int BORDER_MARGIN = 256;
     private final Map<ResourceLocation, Site> sites = new HashMap<>();
 
     public static StructureStateData get(ServerLevel level) {
@@ -22,20 +25,64 @@ public class StructureStateData extends SavedData {
     }
 
     public boolean reserve(ServerLevel level, ResourceLocation id, BlockPos origin, int innerRadius, int outerRadius) {
-        if (sites.containsKey(id) || innerRadius < 0 || outerRadius < innerRadius) {
+        return reserve(level, id, origin, innerRadius, outerRadius, BORDER_MARGIN);
+    }
+
+    public boolean reserve(ServerLevel level, ResourceLocation id, BlockPos origin, int innerRadius, int outerRadius,
+                           int borderMargin) {
+        if (sites.containsKey(id)) {
             return false;
         }
-        BlockPos spawn = level.getServer().overworld().getSharedSpawnPos();
-        long dx = (long) origin.getX() - spawn.getX();
-        long dz = (long) origin.getZ() - spawn.getZ();
-        long distanceSquared = dx * dx + dz * dz;
-        if (distanceSquared < (long) innerRadius * innerRadius
-                || distanceSquared > (long) outerRadius * outerRadius) {
+        Optional<Location> planned = ringPosition(level, id, innerRadius, outerRadius, borderMargin);
+        if (planned.isEmpty() || origin.getX() != planned.get().origin().getX()
+                || origin.getZ() != planned.get().origin().getZ()) {
             return false;
         }
         sites.put(id, new Site(level.dimension().location(), origin));
         setDirty();
         return true;
+    }
+
+    public Optional<Location> ringPosition(ServerLevel level, ResourceLocation id, int innerRadius, int outerRadius) {
+        return ringPosition(level, id, innerRadius, outerRadius, BORDER_MARGIN);
+    }
+
+    public Optional<Location> ringPosition(ServerLevel level, ResourceLocation id, int innerRadius, int outerRadius,
+                                           int borderMargin) {
+        if (sites.containsKey(id)) {
+            return getLocation(id);
+        }
+        if (innerRadius < 0 || outerRadius < innerRadius || borderMargin < 0) {
+            return Optional.empty();
+        }
+        BlockPos spawn = level.getServer().overworld().getSharedSpawnPos();
+        WorldBorder border = level.getWorldBorder();
+        RandomSource random = RandomSource.create(level.getSeed()
+                ^ ((long) id.toString().hashCode() * 0x9E3779B97F4A7C15L));
+        int margin = Math.max(BORDER_MARGIN, borderMargin);
+        for (int attempt = 0; attempt < 256; ++attempt) {
+            double angle = random.nextDouble() * Math.PI * 2.0;
+            double radius = innerRadius + random.nextDouble() * ((double) outerRadius - innerRadius);
+            long x = spawn.getX() + Math.round(Math.cos(angle) * radius);
+            long z = spawn.getZ() + Math.round(Math.sin(angle) * radius);
+            if (x < Integer.MIN_VALUE || x > Integer.MAX_VALUE
+                    || z < Integer.MIN_VALUE || z > Integer.MAX_VALUE) {
+                continue;
+            }
+            long dx = x - spawn.getX();
+            long dz = z - spawn.getZ();
+            long distanceSquared = dx * dx + dz * dz;
+            if (distanceSquared < (long) innerRadius * innerRadius
+                    || distanceSquared > (long) outerRadius * outerRadius
+                    || x - (double) margin < border.getMinX()
+                    || x + (double) margin > border.getMaxX()
+                    || z - (double) margin < border.getMinZ()
+                    || z + (double) margin > border.getMaxZ()) {
+                continue;
+            }
+            return Optional.of(new Location(level.dimension().location(), new BlockPos((int) x, spawn.getY(), (int) z)));
+        }
+        return Optional.empty();
     }
 
     public Optional<Location> getLocation(ResourceLocation id) {

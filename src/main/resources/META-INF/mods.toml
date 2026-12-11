@@ -92,7 +92,7 @@ side="BOTH"
 [[dependencies.fantasia_core]]
 modId="overgeared"
 mandatory=true
-versionRange="[1,)"
+versionRange="[1.7.2,)"
 ordering="AFTER"
 side="BOTH"
 
