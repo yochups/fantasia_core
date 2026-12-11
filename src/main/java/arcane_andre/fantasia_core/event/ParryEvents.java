@@ -73,11 +73,13 @@ public class ParryEvents {
 
     @SubscribeEvent
     public static void rechargeOnHit(LivingDamageEvent event) {
-        if (!CombatConfig.PARRY_ENABLED.get() || !(event.getSource().getDirectEntity() instanceof ServerPlayer player)
-                || event.getEntity() instanceof ServerPlayer || event.getAmount() <= 0.0F) {
+        if (!(event.getSource().getDirectEntity() instanceof ServerPlayer player)
+                || event.getEntity() == player || event.getAmount() <= 0.0F) {
             return;
         }
-        if (player.getPersistentData().contains(CAPACITY)) {
+        removeSpeedBonus(player);
+        if (!(event.getEntity() instanceof ServerPlayer) && CombatConfig.PARRY_ENABLED.get()
+                && player.getPersistentData().contains(CAPACITY)) {
             updateCapacity(player, Math.min(CombatConfig.PARRY_CAPACITY.get(),
                     capacity(player) + CombatConfig.PARRY_RECHARGE_PER_HIT.get()));
         }
@@ -89,11 +91,8 @@ public class ParryEvents {
             return;
         }
         CompoundTag data = player.getPersistentData();
-        if (data.getLong(SPEED_UNTIL) <= player.level().getGameTime()) {
-            AttributeInstance speed = player.getAttribute(Attributes.ATTACK_SPEED);
-            if (speed != null && speed.getModifier(SPEED_MODIFIER) != null) {
-                speed.removeModifier(SPEED_MODIFIER);
-            }
+        if (data.contains(SPEED_UNTIL) && data.getLong(SPEED_UNTIL) <= player.level().getGameTime()) {
+            removeSpeedBonus(player);
         }
         if (CombatConfig.PARRY_ENABLED.get() && data.contains(CAPACITY)
                 && player.level().getGameTime() - data.getLong(LAST_PARRY) >= CombatConfig.PARRY_RECHARGE_DELAY_TICKS.get()) {
@@ -112,5 +111,13 @@ public class ParryEvents {
         double remaining = Math.max(0.0, Math.min(maximum, value));
         player.getPersistentData().putDouble(CAPACITY, remaining);
         CombatNetwork.sendParryCapacity(player, (float) (remaining / maximum));
+    }
+
+    private static void removeSpeedBonus(ServerPlayer player) {
+        AttributeInstance speed = player.getAttribute(Attributes.ATTACK_SPEED);
+        if (speed != null) {
+            speed.removeModifier(SPEED_MODIFIER);
+        }
+        player.getPersistentData().remove(SPEED_UNTIL);
     }
 }

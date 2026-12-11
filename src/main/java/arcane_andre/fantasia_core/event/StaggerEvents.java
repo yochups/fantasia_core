@@ -17,7 +17,10 @@ import net.minecraftforge.fml.common.Mod;
 public class StaggerEvents {
 
     private static final String WINDOW_START = "fantasia_core.stagger_window_start";
+    private static final String LAST_DAMAGE_TICK = "fantasia_core.stagger_last_damage_tick";
+    private static final String LAST_PARRY_TICK = "fantasia_core.stagger_last_parry_tick";
     private static final String ACCUMULATED = "fantasia_core.stagger_damage";
+    private static final String HITS = "fantasia_core.stagger_hits";
     private static final String PARRIES = "fantasia_core.stagger_parries";
     private static final String UNTIL = "fantasia_core.stagger_until";
 
@@ -42,9 +45,14 @@ public class StaggerEvents {
         if (data.getLong(UNTIL) > now) {
             return;
         }
-        resetWindow(data, now);
+        resetWindow(data, now, LAST_DAMAGE_TICK);
         data.putFloat(ACCUMULATED, data.getFloat(ACCUMULATED) + event.getAmount());
-        if (data.getFloat(ACCUMULATED) >= target.getMaxHealth() * CombatConfig.STAGGER_DAMAGE_FRACTION.get()) {
+        if (!data.contains(LAST_DAMAGE_TICK) || data.getLong(LAST_DAMAGE_TICK) != now) {
+            data.putInt(HITS, data.getInt(HITS) + 1);
+            data.putLong(LAST_DAMAGE_TICK, now);
+        }
+        if (data.getInt(HITS) >= CombatConfig.STAGGER_MIN_HITS.get()
+                && data.getFloat(ACCUMULATED) >= target.getMaxHealth() * CombatConfig.STAGGER_DAMAGE_FRACTION.get()) {
             stagger(target, now);
         }
     }
@@ -58,7 +66,11 @@ public class StaggerEvents {
         if (data.getLong(UNTIL) > now) {
             return;
         }
-        resetWindow(data, now);
+        resetWindow(data, now, LAST_PARRY_TICK);
+        if (data.contains(LAST_PARRY_TICK) && data.getLong(LAST_PARRY_TICK) == now) {
+            return;
+        }
+        data.putLong(LAST_PARRY_TICK, now);
         int parries = data.getInt(PARRIES) + 1;
         data.putInt(PARRIES, parries);
         int required = CombatConfig.STAGGER_BASE_PARRIES.get()
@@ -68,12 +80,19 @@ public class StaggerEvents {
         }
     }
 
-    private static void resetWindow(CompoundTag data, long now) {
+    private static void resetWindow(CompoundTag data, long now, String lastHit) {
         if (!data.contains(WINDOW_START)
-                || now - data.getLong(WINDOW_START) >= CombatConfig.STAGGER_WINDOW_TICKS.get()) {
+                || now < data.getLong(WINDOW_START)
+                || now - data.getLong(WINDOW_START) >= CombatConfig.STAGGER_WINDOW_TICKS.get()
+                || !data.contains(lastHit)
+                || now < data.getLong(lastHit)
+                || now - data.getLong(lastHit) > CombatConfig.STAGGER_MAX_GAP_TICKS.get()) {
             data.putFloat(ACCUMULATED, 0.0F);
+            data.putInt(HITS, 0);
             data.putInt(PARRIES, 0);
             data.putLong(WINDOW_START, now);
+            data.remove(LAST_DAMAGE_TICK);
+            data.remove(LAST_PARRY_TICK);
         }
     }
 
@@ -82,7 +101,11 @@ public class StaggerEvents {
         int duration = CombatConfig.STAGGER_DURATION_TICKS.get();
         data.putLong(UNTIL, now + duration);
         data.putFloat(ACCUMULATED, 0.0F);
+        data.putInt(HITS, 0);
         data.putInt(PARRIES, 0);
+        data.remove(WINDOW_START);
+        data.remove(LAST_DAMAGE_TICK);
+        data.remove(LAST_PARRY_TICK);
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 1));
         target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, 1));
         target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, duration, 1));
