@@ -57,7 +57,7 @@ public class AutoHudCombatEvents {
             health.state = combatState;
         }
 
-        if (targeted || player.getHealth() < previousHealth || player.hurtTime > previousHurtTime) {
+        if (targeted || player.getHealth() != previousHealth || player.hurtTime > previousHurtTime) {
             health.revealCombined(100);
         }
         previousHealth = player.getHealth();

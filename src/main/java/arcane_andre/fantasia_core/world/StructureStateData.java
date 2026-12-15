@@ -8,11 +8,15 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.LinkedHashSet;
 
 public class StructureStateData extends SavedData {
 
@@ -20,8 +24,60 @@ public class StructureStateData extends SavedData {
     private final Map<ResourceLocation, Site> sites = new HashMap<>();
 
     public static StructureStateData get(ServerLevel level) {
-        return level.getServer().overworld().getDataStorage().computeIfAbsent(
-                StructureStateData::load, StructureStateData::new, "fantasia_core_structure_sites");
+        var storage = level.getServer().overworld().getDataStorage();
+        synchronized (storage) {
+            return storage.computeIfAbsent(StructureStateData::load, StructureStateData::new,
+                    "fantasia_core_structure_sites");
+        }
+    }
+
+    public synchronized boolean reserveAt(ServerLevel level, ResourceLocation id, ChunkPos chunk) {
+        if (sites.containsKey(id)) {
+            return false;
+        }
+        sites.put(id, new Site(level.dimension().location(), chunk.getMiddleBlockPosition(0)));
+        setDirty();
+        return true;
+    }
+
+    public synchronized Set<ChunkPos> plannedChunks(ServerLevel level, ResourceLocation id,
+                                                        RandomSpreadStructurePlacement placement,
+                                                        int innerRadius, int outerRadius, int borderMargin,
+                                                        int candidates) {
+        if (sites.containsKey(id) || innerRadius < 0 || outerRadius < innerRadius) {
+            return Set.of();
+        }
+        BlockPos spawn = level.getServer().overworld().getSharedSpawnPos();
+        WorldBorder border = level.getWorldBorder();
+        RandomSource random = RandomSource.create(level.getSeed()
+                ^ ((long) id.toString().hashCode() * 0x9E3779B97F4A7C15L));
+        Set<ChunkPos> result = new LinkedHashSet<>();
+        for (int attempt = 0; attempt < candidates * 16 && result.size() < candidates; ++attempt) {
+            double angle = random.nextDouble() * Math.PI * 2.0;
+            double radius = innerRadius + random.nextDouble() * (outerRadius - innerRadius);
+            long x = spawn.getX() + Math.round(Math.cos(angle) * radius);
+            long z = spawn.getZ() + Math.round(Math.sin(angle) * radius);
+            if (x < Integer.MIN_VALUE || x > Integer.MAX_VALUE
+                    || z < Integer.MIN_VALUE || z > Integer.MAX_VALUE) {
+                continue;
+            }
+            ChunkPos chunk = placement.getPotentialStructureChunk(level.getSeed(), (int) x >> 4, (int) z >> 4);
+            if (!placement.isStructureChunk(level.getChunkSource().getGeneratorState(), chunk.x, chunk.z)) {
+                continue;
+            }
+            long dx = chunk.getMiddleBlockX() - (long) spawn.getX();
+            long dz = chunk.getMiddleBlockZ() - (long) spawn.getZ();
+            long distance = dx * dx + dz * dz;
+            int margin = Math.max(BORDER_MARGIN, borderMargin);
+            if (distance >= (long) innerRadius * innerRadius && distance <= (long) outerRadius * outerRadius
+                    && chunk.getMinBlockX() - (double) margin >= border.getMinX()
+                    && chunk.getMaxBlockX() + (double) margin <= border.getMaxX()
+                    && chunk.getMinBlockZ() - (double) margin >= border.getMinZ()
+                    && chunk.getMaxBlockZ() + (double) margin <= border.getMaxZ()) {
+                result.add(chunk);
+            }
+        }
+        return result;
     }
 
     public boolean reserve(ServerLevel level, ResourceLocation id, BlockPos origin, int innerRadius, int outerRadius) {
@@ -85,7 +141,7 @@ public class StructureStateData extends SavedData {
         return Optional.empty();
     }
 
-    public Optional<Location> getLocation(ResourceLocation id) {
+    public synchronized Optional<Location> getLocation(ResourceLocation id) {
         Site site = sites.get(id);
         return site == null ? Optional.empty() : Optional.of(new Location(site.dimension, site.origin));
     }

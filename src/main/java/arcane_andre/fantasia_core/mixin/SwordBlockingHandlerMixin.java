@@ -29,7 +29,7 @@ public abstract class SwordBlockingHandlerMixin {
                 && SwordBlockingHandler.isActiveItemStackBlocking(player)
                 && SwordBlockingHandler.getParryStrengthScale(player) > 0.0
                 && canBlockDamageSource(player, source) && !ParryEvents.canParry(player, damage)) {
-            ParryEvents.breakParry(player);
+            ParryEvents.breakParry(player, damage);
             player.stopUsingItem();
         }
     }

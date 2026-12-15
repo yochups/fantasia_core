@@ -7,11 +7,19 @@ public class ClientConfig {
     public static final ForgeConfigSpec SPEC;
     public static final ForgeConfigSpec.BooleanValue SCREEN_SHAKE;
     public static final ForgeConfigSpec.DoubleValue SCREEN_SHAKE_STRENGTH;
+    public static final ForgeConfigSpec.DoubleValue DASH_STRENGTH;
+    public static final ForgeConfigSpec.IntValue DASH_DOUBLE_TAP_TICKS;
+    public static final ForgeConfigSpec.IntValue DASH_COOLDOWN_TICKS;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
         SCREEN_SHAKE = builder.define("screen_shake", true);
         SCREEN_SHAKE_STRENGTH = builder.defineInRange("screen_shake_strength", 1.0, 0.0, 5.0);
+        builder.push("combat_roll");
+        DASH_STRENGTH = builder.defineInRange("dash_strength", 0.55, 0.0, 5.0);
+        DASH_DOUBLE_TAP_TICKS = builder.defineInRange("double_tap_ticks", 6, 1, 20);
+        DASH_COOLDOWN_TICKS = builder.defineInRange("dash_cooldown_ticks", 12, 0, 100);
+        builder.pop();
         SPEC = builder.build();
     }
 }

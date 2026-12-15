@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:shield",
+    "shieldexp:diamond_shield",
+    "shieldexp:netherite_shield",
+    "shieldexp:paragon_shield",
+    "shieldexp:griefer_shield"
+  ]
+}

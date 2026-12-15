@@ -3,6 +3,10 @@ package arcane_andre.fantasia_core.event;
 import arcane_andre.fantasia_core.FantasiaCore;
 import arcane_andre.fantasia_core.config.CombatConfig;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -12,6 +16,7 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
 
 @Mod.EventBusSubscriber(modid = FantasiaCore.MOD_ID)
 public class StaggerEvents {
@@ -35,7 +40,8 @@ public class StaggerEvents {
     @SubscribeEvent
     public static void countDamage(LivingDamageEvent event) {
         if (!CombatConfig.STAGGER_ENABLED.get() || event.getEntity().level().isClientSide
-                || event.getEntity() instanceof Player || !(event.getSource().getEntity() instanceof Player)
+                || event.getEntity() instanceof Player || event.getEntity().isDeadOrDying()
+                || !(event.getSource().getEntity() instanceof Player)
                 || event.getAmount() <= 0.0F) {
             return;
         }
@@ -91,6 +97,16 @@ public class StaggerEvents {
         }
     }
 
+    public static void forceStagger(LivingEntity target) {
+        if (CombatConfig.STAGGER_ENABLED.get() && !target.level().isClientSide
+                && !(target instanceof Player) && !target.isDeadOrDying()) {
+            long now = target.level().getGameTime();
+            if (target.getPersistentData().getLong(UNTIL) <= now) {
+                stagger(target, now);
+            }
+        }
+    }
+
     private static void resetWindow(CompoundTag data, long now, String lastHit) {
         if (!data.contains(WINDOW_START)
                 || now < data.getLong(WINDOW_START)
@@ -117,8 +133,12 @@ public class StaggerEvents {
         data.remove(WINDOW_START);
         data.remove(LAST_DAMAGE_TICK);
         data.remove(LAST_PARRY_TICK);
-        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 1));
-        target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, 1));
-        target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, duration, 1));
+        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 1, false, false));
+        target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, 1, false, false));
+        target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, duration, 1, false, false));
+        ResourceLocation soundId = ResourceLocation.tryParse(CombatConfig.STAGGER_SOUND.get());
+        SoundEvent sound = soundId == null ? null : ForgeRegistries.SOUND_EVENTS.getValue(soundId);
+        target.level().playSound(null, target.blockPosition(), sound == null ? SoundEvents.SHIELD_BLOCK : sound,
+                SoundSource.HOSTILE, 1.0F, 0.85F);
     }
 }

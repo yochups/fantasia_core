@@ -4,6 +4,7 @@ import arcane_andre.fantasia_core.block.ModBlocks;
 import arcane_andre.fantasia_core.block.entity.ModBlockEntities;
 import arcane_andre.fantasia_core.config.CombatConfig;
 import arcane_andre.fantasia_core.config.ClientConfig;
+import arcane_andre.fantasia_core.config.StructureConfig;
 import arcane_andre.fantasia_core.item.ModItems;
 import arcane_andre.fantasia_core.attribute.OvergearedAttributes;
 import arcane_andre.fantasia_core.network.CombatNetwork;
@@ -34,6 +35,7 @@ public class FantasiaCore {
         modEventBus.addListener(this::addCreative);
         CombatNetwork.register();
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, CombatConfig.SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, StructureConfig.SPEC, "fantasia_core-structures.toml");
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
     }
 

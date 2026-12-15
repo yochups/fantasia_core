@@ -16,6 +16,8 @@ public class CombatConfig {
     public static final ForgeConfigSpec.DoubleValue STAGGER_DAMAGE_MULTIPLIER;
     public static final ForgeConfigSpec.BooleanValue STAGGER_RIPOSTE_ENABLED;
     public static final ForgeConfigSpec.IntValue STAGGER_RIPOSTE_WINDOW_TICKS;
+    public static final ForgeConfigSpec.ConfigValue<String> STAGGER_SOUND;
+    public static final ForgeConfigSpec.DoubleValue POINT_BLANK_STAGGER_DISTANCE;
     public static final ForgeConfigSpec.BooleanValue PARRY_ENABLED;
     public static final ForgeConfigSpec.DoubleValue PARRY_CAPACITY;
     public static final ForgeConfigSpec.IntValue PARRY_RECHARGE_DELAY_TICKS;
@@ -23,6 +25,13 @@ public class CombatConfig {
     public static final ForgeConfigSpec.DoubleValue PARRY_ATTACK_SPEED_BONUS;
     public static final ForgeConfigSpec.IntValue PARRY_ATTACK_SPEED_TICKS;
     public static final ForgeConfigSpec.DoubleValue PARRY_TIMING_PENALTY;
+    public static final ForgeConfigSpec.DoubleValue SMALL_SHIELD_CAPACITY;
+    public static final ForgeConfigSpec.DoubleValue LARGE_SHIELD_CAPACITY;
+    public static final ForgeConfigSpec.DoubleValue SMALL_SHIELD_BLOCK_CAPACITY;
+    public static final ForgeConfigSpec.DoubleValue LARGE_SHIELD_BLOCK_CAPACITY;
+    public static final ForgeConfigSpec.DoubleValue MEDIUM_SHIELD_AXE_MULTIPLIER;
+    public static final ForgeConfigSpec.IntValue SHIELD_BLOCK_RECHARGE_DELAY_TICKS;
+    public static final ForgeConfigSpec.IntValue LARGE_SHIELD_SLOW_TICKS;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -38,6 +47,8 @@ public class CombatConfig {
         STAGGER_DAMAGE_MULTIPLIER = builder.defineInRange("damage_multiplier", 1.25, 1.0, 10.0);
         STAGGER_RIPOSTE_ENABLED = builder.define("riposte_enabled", true);
         STAGGER_RIPOSTE_WINDOW_TICKS = builder.defineInRange("riposte_window_ticks", 40, 1, 1200);
+        STAGGER_SOUND = builder.define("sound", "minecraft:entity.shield.block");
+        POINT_BLANK_STAGGER_DISTANCE = builder.defineInRange("point_blank_gun_distance", 3.0, 0.0, 32.0);
         builder.pop();
 
         builder.push("parry");
@@ -48,6 +59,15 @@ public class CombatConfig {
         PARRY_ATTACK_SPEED_BONUS = builder.defineInRange("attack_speed_bonus", 0.2, 0.0, 5.0);
         PARRY_ATTACK_SPEED_TICKS = builder.defineInRange("attack_speed_ticks", 40, 1, 1200);
         PARRY_TIMING_PENALTY = builder.defineInRange("timing_penalty_at_empty", 0.25, 0.0, 0.99);
+        builder.pop();
+        builder.push("shields");
+        SMALL_SHIELD_CAPACITY = builder.defineInRange("small_parry_capacity", 45.0, 1.0, 1000.0);
+        LARGE_SHIELD_CAPACITY = builder.defineInRange("large_parry_capacity", 30.0, 1.0, 1000.0);
+        SMALL_SHIELD_BLOCK_CAPACITY = builder.defineInRange("small_block_capacity", 60.0, 1.0, 1000.0);
+        LARGE_SHIELD_BLOCK_CAPACITY = builder.defineInRange("large_block_capacity", 100.0, 1.0, 1000.0);
+        MEDIUM_SHIELD_AXE_MULTIPLIER = builder.defineInRange("medium_axe_block_drain", 2.0, 1.0, 20.0);
+        SHIELD_BLOCK_RECHARGE_DELAY_TICKS = builder.defineInRange("block_recharge_delay_ticks", 100, 1, 1200);
+        LARGE_SHIELD_SLOW_TICKS = builder.defineInRange("large_slow_ticks", 12, 0, 200);
         builder.pop();
         SPEC = builder.build();
     }

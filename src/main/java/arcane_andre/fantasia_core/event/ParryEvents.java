@@ -43,10 +43,11 @@ public class ParryEvents {
         return !CombatConfig.PARRY_ENABLED.get() || damage <= capacity(player);
     }
 
-    public static void breakParry(ServerPlayer player) {
+    public static void breakParry(ServerPlayer player, float damage) {
         if (CombatConfig.PARRY_ENABLED.get()) {
             updateCapacity(player, 0.0);
             player.getPersistentData().putLong(LAST_PARRY, player.level().getGameTime());
+            CombatNetwork.sendShake(player, Math.min(2.0F, 0.35F + damage * 0.04F), 8);
         }
     }
 
@@ -54,14 +55,18 @@ public class ParryEvents {
         if (CombatConfig.PARRY_ENABLED.get()) {
             updateCapacity(player, capacity(player) - damage);
             player.getPersistentData().putLong(LAST_PARRY, player.level().getGameTime());
-            AttributeInstance speed = player.getAttribute(Attributes.ATTACK_SPEED);
-            if (speed != null) {
-                speed.removeModifier(SPEED_MODIFIER);
-                speed.addTransientModifier(new AttributeModifier(SPEED_MODIFIER, "Parry attack speed",
-                        CombatConfig.PARRY_ATTACK_SPEED_BONUS.get(), AttributeModifier.Operation.MULTIPLY_TOTAL));
-                player.getPersistentData().putLong(SPEED_UNTIL,
-                        player.level().getGameTime() + CombatConfig.PARRY_ATTACK_SPEED_TICKS.get());
-            }
+        }
+        onShieldParry(player, attacker, damage);
+    }
+
+    public static void onShieldParry(ServerPlayer player, LivingEntity attacker, float damage) {
+        AttributeInstance speed = player.getAttribute(Attributes.ATTACK_SPEED);
+        if (speed != null) {
+            speed.removeModifier(SPEED_MODIFIER);
+            speed.addTransientModifier(new AttributeModifier(SPEED_MODIFIER, "Parry attack speed",
+                    CombatConfig.PARRY_ATTACK_SPEED_BONUS.get(), AttributeModifier.Operation.MULTIPLY_TOTAL));
+            player.getPersistentData().putLong(SPEED_UNTIL,
+                    player.level().getGameTime() + CombatConfig.PARRY_ATTACK_SPEED_TICKS.get());
         }
         if (attacker != null) {
             StaggerEvents.countParry(attacker);
