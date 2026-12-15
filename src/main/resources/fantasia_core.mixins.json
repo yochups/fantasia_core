@@ -66,6 +66,7 @@
     "client.AstrocraftPlanetManagerAccessor",
     "client.BetterCloudsAstrocraftMixin",
     "client.BetterCloudsUniformAccessor",
+    "client.CombatRollAnimationMixin",
     "client.CombatRollDashMixin",
     "client.CombatRollKeyMappingMixin",
     "client.ControlifyPerspectiveMixin",

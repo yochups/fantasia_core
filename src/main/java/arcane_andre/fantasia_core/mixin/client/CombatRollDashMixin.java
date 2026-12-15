@@ -57,7 +57,7 @@ public class CombatRollDashMixin {
                 Vec3 direction = fantasia$direction(player).scale(ClientConfig.DASH_STRENGTH.get());
                 player.push(direction.x, direction.y, direction.z);
                 manager.onRoll(player);
-                ((AnimatablePlayer) player).playRollAnimation("combatroll:roll", direction);
+                ((AnimatablePlayer) player).playRollAnimation("combatroll:dash", direction);
                 fantasia$lastDash = now;
                 CombatRollInput.setReleased(!CombatRollInput.isDown());
             }
