@@ -3,9 +3,11 @@ package arcane_andre.fantasia_core.mixin.client;
 import arcane_andre.fantasia_core.config.ClientConfig;
 import net.combatroll.client.Keybindings;
 import net.combatroll.client.animation.AnimatablePlayer;
+import net.combatroll.internals.RollManager;
 import net.combatroll.internals.RollingEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -39,7 +41,9 @@ public class CombatRollDashMixin {
                 && elapsed < ClientConfig.DASH_COOLDOWN_TICKS.get() * 50_000_000L) {
             return;
         }
-        if (!((RollingEntity) player).getRollManager().isRollAvailable(player)) {
+        RollManager manager = ((RollingEntity) player).getRollManager();
+        if (!manager.isEnabled || manager.isRolling() || !player.isAlive()
+                || player.getAttributeValue(Attributes.MOVEMENT_SPEED) <= 0.0) {
             return;
         }
         float forward = player.input.forwardImpulse;
