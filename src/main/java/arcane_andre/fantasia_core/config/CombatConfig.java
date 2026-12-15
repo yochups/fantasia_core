@@ -32,6 +32,11 @@ public class CombatConfig {
     public static final ForgeConfigSpec.DoubleValue MEDIUM_SHIELD_AXE_MULTIPLIER;
     public static final ForgeConfigSpec.IntValue SHIELD_BLOCK_RECHARGE_DELAY_TICKS;
     public static final ForgeConfigSpec.IntValue LARGE_SHIELD_SLOW_TICKS;
+    public static final ForgeConfigSpec.IntValue DASH_DOUBLE_TAP_TICKS;
+    public static final ForgeConfigSpec.IntValue DASH_MIN_TAP_TICKS;
+    public static final ForgeConfigSpec.IntValue DASH_COOLDOWN_TICKS;
+    public static final ForgeConfigSpec.DoubleValue DASH_STRENGTH;
+    public static final ForgeConfigSpec.DoubleValue ROLL_STRENGTH;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -68,6 +73,13 @@ public class CombatConfig {
         MEDIUM_SHIELD_AXE_MULTIPLIER = builder.defineInRange("medium_axe_block_drain", 2.0, 1.0, 20.0);
         SHIELD_BLOCK_RECHARGE_DELAY_TICKS = builder.defineInRange("block_recharge_delay_ticks", 100, 1, 1200);
         LARGE_SHIELD_SLOW_TICKS = builder.defineInRange("large_slow_ticks", 12, 0, 200);
+        builder.pop();
+        builder.push("combat_roll");
+        DASH_STRENGTH = builder.defineInRange("dash_strength", 0.32, 0.0, 5.0);
+        ROLL_STRENGTH = builder.defineInRange("roll_strength", 0.75, 0.0, 5.0);
+        DASH_DOUBLE_TAP_TICKS = builder.defineInRange("double_tap_ticks", 20, 1, 100);
+        DASH_MIN_TAP_TICKS = builder.defineInRange("min_tap_ticks", 10, 0, 100);
+        DASH_COOLDOWN_TICKS = builder.defineInRange("dash_cooldown_ticks", 12, 0, 100);
         builder.pop();
         SPEC = builder.build();
     }

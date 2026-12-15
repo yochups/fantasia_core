@@ -1,6 +1,6 @@
 package arcane_andre.fantasia_core.mixin.client;
 
-import arcane_andre.fantasia_core.config.ClientConfig;
+import arcane_andre.fantasia_core.config.CombatConfig;
 import arcane_andre.fantasia_core.client.CombatRollInput;
 import net.combatroll.CombatRoll;
 import net.combatroll.api.EntityAttributes_CombatRoll;
@@ -42,8 +42,8 @@ public class CombatRollDashMixin {
             long now = System.nanoTime();
             long elapsed = now - fantasia$lastDash;
             if (fantasia$lastDash != Long.MIN_VALUE && CombatRollInput.wasReleased()
-                    && elapsed >= ClientConfig.DASH_MIN_TAP_TICKS.get() * 50_000_000L
-                    && elapsed <= ClientConfig.DASH_DOUBLE_TAP_TICKS.get() * 50_000_000L) {
+                    && elapsed >= CombatConfig.DASH_MIN_TAP_TICKS.get() * 50_000_000L
+                    && elapsed <= CombatConfig.DASH_DOUBLE_TAP_TICKS.get() * 50_000_000L) {
                 ((RollManagerAccessor) manager).fantasia$setTimeSinceLastRoll(RollManager.rollDuration() + 1);
                 if ((CombatRoll.config.allow_rolling_while_airborn || player.onGround())
                         && manager.isRollAvailable(player)) {
@@ -52,10 +52,10 @@ public class CombatRollDashMixin {
                     CombatRollInput.setReleased(false);
                 }
             } else if ((fantasia$lastDash == Long.MIN_VALUE || elapsed < 0
-                    || elapsed >= ClientConfig.DASH_COOLDOWN_TICKS.get() * 50_000_000L)
+                    || elapsed >= CombatConfig.DASH_COOLDOWN_TICKS.get() * 50_000_000L)
                     && player.onGround()
                     && manager.isRollAvailable(player)) {
-                Vec3 direction = fantasia$direction(player).scale(ClientConfig.DASH_STRENGTH.get());
+                Vec3 direction = fantasia$direction(player).scale(CombatConfig.DASH_STRENGTH.get());
                 player.push(direction.x, direction.y, direction.z);
                 manager.onRoll(player);
                 RollEffect.Visuals visuals = new RollEffect.Visuals("combatroll:dash", RollEffect.Particles.PUFF);
@@ -71,7 +71,7 @@ public class CombatRollDashMixin {
     }
 
     private static void fantasia$roll(LocalPlayer player, RollManager manager) {
-        Vec3 direction = fantasia$direction(player).scale(ClientConfig.ROLL_STRENGTH.get() *
+        Vec3 direction = fantasia$direction(player).scale(CombatConfig.ROLL_STRENGTH.get() *
                 Math.max(1.0, EntityAttributes_CombatRoll.getAttributeValue(player,
                         EntityAttributes_CombatRoll.Type.DISTANCE) + CombatRoll.config.additional_roll_distance));
         if (player.isInWater()) {
