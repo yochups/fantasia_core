@@ -9,7 +9,6 @@ import net.minecraft.client.searchtree.RefreshableSearchTree;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Item;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
@@ -19,8 +18,6 @@ import org.embeddedt.modernfix.searchtree.SearchTreeProviderRegistry;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.IdentityHashMap;
 
 @Mod.EventBusSubscriber(modid = FantasiaCore.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class EmiSearchTrees {
@@ -54,7 +51,6 @@ public class EmiSearchTrees {
         private final boolean tag;
         private final CreativeModeTab tab;
         private PlainTextSearchTree<ItemStack> fallback;
-        private Map<Item, List<ItemStack>> tabContents;
 
         private Tree(boolean tag, CreativeModeTab tab) {
             this.tag = tag;
@@ -64,7 +60,6 @@ public class EmiSearchTrees {
         @Override
         public void refresh() {
             fallback = null;
-            tabContents = null;
         }
 
         @Override
@@ -79,27 +74,21 @@ public class EmiSearchTrees {
             }
             EmiSearch.CompiledQuery query = new EmiSearch.CompiledQuery(tag && !text.isBlank() ? "$" + text : text);
             List<ItemStack> results = new ArrayList<>();
+            if (tab != null) {
+                for (ItemStack item : tab.getDisplayItems()) {
+                    if (query.test(EmiStack.of(item))) {
+                        results.add(item);
+                    }
+                }
+                return results;
+            }
             for (EmiStack stack : EmiApi.getIndexStacks()) {
                 ItemStack item = stack.getItemStack();
-                if (!item.isEmpty() && inTab(item) && query.test(stack)) {
+                if (!item.isEmpty() && query.test(stack)) {
                     results.add(item);
                 }
             }
             return results;
-        }
-
-        private boolean inTab(ItemStack stack) {
-            if (tab == null) {
-                return true;
-            }
-            if (tabContents == null) {
-                tabContents = new IdentityHashMap<>();
-                for (ItemStack item : tab.getDisplayItems()) {
-                    tabContents.computeIfAbsent(item.getItem(), key -> new ArrayList<>()).add(item);
-                }
-            }
-            List<ItemStack> items = tabContents.get(stack.getItem());
-            return items != null && items.stream().anyMatch(item -> ItemStack.isSameItemSameTags(item, stack));
         }
     }
 }

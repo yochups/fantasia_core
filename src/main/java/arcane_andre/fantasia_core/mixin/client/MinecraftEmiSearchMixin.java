@@ -9,7 +9,6 @@ import net.minecraft.client.searchtree.SearchTree;
 import net.minecraft.world.item.ItemStack;
 import org.embeddedt.modernfix.platform.ModernFixPlatformHooks;
 import org.embeddedt.modernfix.searchtree.RecipeBookSearchTree;
-import org.embeddedt.modernfix.searchtree.SearchTreeProviderRegistry;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallback;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,13 +19,12 @@ import net.minecraftforge.fml.ModList;
 
 import java.util.List;
 
-@Mixin(value = Minecraft.class, priority = 900)
+@Mixin(value = Minecraft.class, priority = 1100)
 public class MinecraftEmiSearchMixin {
 
     @Inject(method = "createSearchTrees", at = @At("HEAD"), cancellable = true)
     private void fantasia$emiSearchTrees(CallbackInfo ci) {
-        if (!ModList.get().isLoaded("modernfix") || !ModList.get().isLoaded("emi")
-                || SearchTreeProviderRegistry.getSearchTreeProvider() != EmiSearchTrees.PROVIDER) {
+        if (!ModList.get().isLoaded("modernfix") || !ModList.get().isLoaded("emi")) {
             return;
         }
         Minecraft client = (Minecraft) (Object) this;
