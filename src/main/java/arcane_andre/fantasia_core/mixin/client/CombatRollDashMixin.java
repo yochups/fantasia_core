@@ -1,6 +1,7 @@
 package arcane_andre.fantasia_core.mixin.client;
 
 import arcane_andre.fantasia_core.config.ClientConfig;
+import arcane_andre.fantasia_core.client.CombatRollInput;
 import net.combatroll.CombatRoll;
 import net.combatroll.api.EntityAttributes_CombatRoll;
 import net.combatroll.client.Keybindings;
@@ -34,15 +35,20 @@ public class CombatRollDashMixin {
                 || ((KeyMappingAccessor) Keybindings.roll).fantasia$getClickCount() == 0) {
             return;
         }
+        if (!Keybindings.roll.isDown()) {
+            CombatRollInput.setReleased(true);
+        }
         RollManager manager = ((RollingEntity) player).getRollManager();
-        while (Keybindings.roll.consumeClick()) {
+        if (Keybindings.roll.consumeClick()) {
             long now = System.nanoTime();
             long elapsed = now - fantasia$lastDash;
-            if (fantasia$lastDash != Long.MIN_VALUE && elapsed >= 0
+            if (fantasia$lastDash != Long.MIN_VALUE && CombatRollInput.wasReleased()
+                    && elapsed >= ClientConfig.DASH_MIN_TAP_TICKS.get() * 50_000_000L
                     && elapsed <= ClientConfig.DASH_DOUBLE_TAP_TICKS.get() * 50_000_000L) {
                 if (manager.isRollAvailable(player)) {
                     fantasia$roll(player, manager);
                     fantasia$lastDash = Long.MIN_VALUE;
+                    CombatRollInput.setReleased(false);
                 }
             } else if ((fantasia$lastDash == Long.MIN_VALUE || elapsed < 0
                     || elapsed >= ClientConfig.DASH_COOLDOWN_TICKS.get() * 50_000_000L)
@@ -51,9 +57,12 @@ public class CombatRollDashMixin {
                 player.push(direction.x, direction.y, direction.z);
                 manager.onRoll(player);
                 ((RollManagerAccessor) manager).fantasia$setTimeSinceLastRoll(RollManager.rollDuration() + 1);
-                ((AnimatablePlayer) player).playRollAnimation("combatroll:dash", direction);
+                ((AnimatablePlayer) player).playRollAnimation("combatroll:roll", direction);
                 fantasia$lastDash = now;
+                CombatRollInput.setReleased(!Keybindings.roll.isDown());
             }
+        }
+        while (Keybindings.roll.consumeClick()) {
         }
     }
 

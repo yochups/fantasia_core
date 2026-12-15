@@ -67,6 +67,7 @@
     "client.BetterCloudsAstrocraftMixin",
     "client.BetterCloudsUniformAccessor",
     "client.CombatRollDashMixin",
+    "client.CombatRollKeyMappingMixin",
     "client.ControlifyPerspectiveMixin",
     "client.KeyMappingAccessor",
     "client.MinecraftEmiSearchMixin",
