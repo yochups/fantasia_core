@@ -76,6 +76,7 @@ public class ShieldCombatEvents {
         long time = player.level().getGameTime();
         double remaining = remaining(data, BLOCK_CAPACITY, LAST_BLOCK, maximum,
                 CombatConfig.SHIELD_BLOCK_RECHARGE_DELAY_TICKS.get(), time);
+        double blockedFraction = remaining / maximum;
         LivingEntity attacker = event.getDamageSource().getDirectEntity() instanceof LivingEntity living
                 ? living : null;
         boolean axe = attacker != null && attacker.getMainHandItem().canDisableShield(shield, player, attacker);
@@ -92,7 +93,7 @@ public class ShieldCombatEvents {
             player.getPersistentData().putBoolean(AXE_BREAK, true);
             data.putBoolean(BROKEN, true);
         }
-        event.setBlockedDamage((float) (event.getOriginalBlockedDamage() * remaining / maximum));
+        event.setBlockedDamage((float) (event.getOriginalBlockedDamage() * blockedFraction));
         if (large && CombatConfig.LARGE_SHIELD_SLOW_TICKS.get() > 0) {
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,
                     CombatConfig.LARGE_SHIELD_SLOW_TICKS.get(), 0, false, false));

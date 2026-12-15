@@ -2,6 +2,7 @@ package arcane_andre.fantasia_core.mixin.client;
 
 import arcane_andre.fantasia_core.config.ClientConfig;
 import net.combatroll.client.Keybindings;
+import net.combatroll.client.animation.AnimatablePlayer;
 import net.combatroll.internals.RollingEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -24,16 +25,18 @@ public class CombatRollDashMixin {
                 || ((KeyMappingAccessor) Keybindings.roll).fantasia$getClickCount() == 0) {
             return;
         }
-        long now = player.level().getGameTime();
-        if (fantasia$lastDash != Long.MIN_VALUE && now - fantasia$lastDash >= 0
-                && now - fantasia$lastDash <= ClientConfig.DASH_DOUBLE_TAP_TICKS.get()) {
+        long now = System.nanoTime();
+        long elapsed = now - fantasia$lastDash;
+        if (fantasia$lastDash != Long.MIN_VALUE && elapsed >= 0
+                && elapsed <= ClientConfig.DASH_DOUBLE_TAP_TICKS.get() * 50_000_000L) {
             fantasia$lastDash = Long.MIN_VALUE;
             return;
         }
         if (!Keybindings.roll.consumeClick()) {
             return;
         }
-        if (fantasia$lastDash != Long.MIN_VALUE && now - fantasia$lastDash < ClientConfig.DASH_COOLDOWN_TICKS.get()) {
+        if (fantasia$lastDash != Long.MIN_VALUE && elapsed >= 0
+                && elapsed < ClientConfig.DASH_COOLDOWN_TICKS.get() * 50_000_000L) {
             return;
         }
         if (!((RollingEntity) player).getRollManager().isRollAvailable(player)) {
@@ -47,6 +50,7 @@ public class CombatRollDashMixin {
         direction = direction.yRot((float) Math.toRadians(-player.getYRot()))
                 .scale(ClientConfig.DASH_STRENGTH.get());
         player.push(direction.x, direction.y, direction.z);
+        ((AnimatablePlayer) player).playRollAnimation("combatroll:dash", direction);
         fantasia$lastDash = now;
     }
 }
