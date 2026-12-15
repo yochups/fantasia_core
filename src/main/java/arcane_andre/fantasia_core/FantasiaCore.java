@@ -8,6 +8,7 @@ import arcane_andre.fantasia_core.config.StructureConfig;
 import arcane_andre.fantasia_core.item.ModItems;
 import arcane_andre.fantasia_core.attribute.OvergearedAttributes;
 import arcane_andre.fantasia_core.network.CombatNetwork;
+import arcane_andre.fantasia_core.sound.ModSounds;
 import com.mojang.logging.LogUtils;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
@@ -30,6 +31,7 @@ public class FantasiaCore {
         ModBlocks.BLOCKS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
+        ModSounds.SOUNDS.register(modEventBus);
         OvergearedAttributes.ATTRIBUTES.register(modEventBus);
         modEventBus.addListener(OvergearedAttributes::addToPlayers);
         modEventBus.addListener(this::addCreative);

@@ -47,7 +47,7 @@ public class CombatConfig {
         STAGGER_DAMAGE_MULTIPLIER = builder.defineInRange("damage_multiplier", 1.25, 1.0, 10.0);
         STAGGER_RIPOSTE_ENABLED = builder.define("riposte_enabled", true);
         STAGGER_RIPOSTE_WINDOW_TICKS = builder.defineInRange("riposte_window_ticks", 40, 1, 1200);
-        STAGGER_SOUND = builder.define("sound", "minecraft:entity.shield.block");
+        STAGGER_SOUND = builder.define("sound", "fantasia_core:stagger");
         POINT_BLANK_STAGGER_DISTANCE = builder.defineInRange("point_blank_gun_distance", 3.0, 0.0, 32.0);
         builder.pop();
 

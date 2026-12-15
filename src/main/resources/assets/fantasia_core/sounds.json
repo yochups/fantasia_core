@@ -1,0 +1,5 @@
+{
+  "stagger": { "sounds": ["fantasia_core:stagger"] },
+  "dash": { "sounds": ["fantasia_core:dash"] },
+  "roll": { "sounds": ["fantasia_core:roll"] }
+}

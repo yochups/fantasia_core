@@ -6,7 +6,6 @@ import net.combatroll.CombatRoll;
 import net.combatroll.api.EntityAttributes_CombatRoll;
 import net.combatroll.client.Keybindings;
 import net.combatroll.client.RollEffect;
-import net.combatroll.client.animation.AnimatablePlayer;
 import net.combatroll.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.combatroll.internals.RollManager;
 import net.combatroll.internals.RollingEntity;
@@ -46,18 +45,23 @@ public class CombatRollDashMixin {
                     && elapsed >= ClientConfig.DASH_MIN_TAP_TICKS.get() * 50_000_000L
                     && elapsed <= ClientConfig.DASH_DOUBLE_TAP_TICKS.get() * 50_000_000L) {
                 ((RollManagerAccessor) manager).fantasia$setTimeSinceLastRoll(RollManager.rollDuration() + 1);
-                if (manager.isRollAvailable(player)) {
+                if ((CombatRoll.config.allow_rolling_while_airborn || player.onGround())
+                        && manager.isRollAvailable(player)) {
                     fantasia$roll(player, manager);
                     fantasia$lastDash = Long.MIN_VALUE;
                     CombatRollInput.setReleased(false);
                 }
             } else if ((fantasia$lastDash == Long.MIN_VALUE || elapsed < 0
                     || elapsed >= ClientConfig.DASH_COOLDOWN_TICKS.get() * 50_000_000L)
+                    && player.onGround()
                     && manager.isRollAvailable(player)) {
                 Vec3 direction = fantasia$direction(player).scale(ClientConfig.DASH_STRENGTH.get());
                 player.push(direction.x, direction.y, direction.z);
                 manager.onRoll(player);
-                ((AnimatablePlayer) player).playRollAnimation("combatroll:dash", direction);
+                RollEffect.Visuals visuals = new RollEffect.Visuals("combatroll:dash", RollEffect.Particles.PUFF);
+                ClientPlayNetworking.send(Packets.RollPublish.ID,
+                        new Packets.RollPublish(player.getId(), visuals, direction).write());
+                RollEffect.playVisuals(visuals, player, direction);
                 fantasia$lastDash = now;
                 CombatRollInput.setReleased(!CombatRollInput.isDown());
             }
