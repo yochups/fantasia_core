@@ -70,6 +70,7 @@
     "client.CombatRollDashMixin",
     "client.CombatRollEffectMixin",
     "client.CombatRollKeyMappingMixin",
+    "client.CreativeModeInventoryScreenAccessor",
     "client.KeyMappingAccessor",
     "client.MinecraftEmiSearchMixin",
     "client.MobMixin",
