@@ -2,6 +2,7 @@ package arcane_andre.fantasia_core.event;
 
 import arcane_andre.fantasia_core.FantasiaCore;
 import arcane_andre.fantasia_core.config.CombatConfig;
+import arcane_andre.fantasia_core.sound.ModSounds;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -138,7 +139,8 @@ public class StaggerEvents {
         target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, duration, 1, false, false));
         ResourceLocation soundId = ResourceLocation.tryParse(CombatConfig.STAGGER_SOUND.get());
         SoundEvent sound = soundId == null ? null : ForgeRegistries.SOUND_EVENTS.getValue(soundId);
-        target.level().playSound(null, target.blockPosition(), sound == null ? SoundEvents.SHIELD_BLOCK : sound,
+        target.level().playSound(null, target.blockPosition(), sound == null || sound == SoundEvents.SHIELD_BLOCK
+                        ? ModSounds.STAGGER.get() : sound,
                 SoundSource.HOSTILE, 1.0F, 0.85F);
     }
 }
