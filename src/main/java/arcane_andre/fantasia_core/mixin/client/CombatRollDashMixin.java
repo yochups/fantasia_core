@@ -71,9 +71,9 @@ public class CombatRollDashMixin {
     }
 
     private static void fantasia$roll(LocalPlayer player, RollManager manager) {
-        Vec3 direction = fantasia$direction(player).scale(0.475 *
-                (EntityAttributes_CombatRoll.getAttributeValue(player, EntityAttributes_CombatRoll.Type.DISTANCE)
-                        + CombatRoll.config.additional_roll_distance));
+        Vec3 direction = fantasia$direction(player).scale(ClientConfig.ROLL_STRENGTH.get() *
+                Math.max(1.0, EntityAttributes_CombatRoll.getAttributeValue(player,
+                        EntityAttributes_CombatRoll.Type.DISTANCE) + CombatRoll.config.additional_roll_distance));
         if (player.isInWater()) {
             direction = direction.scale(Math.min(player.getFluidHeight(FluidTags.WATER), 1.0) * 0.5);
         }
