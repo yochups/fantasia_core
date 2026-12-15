@@ -35,7 +35,7 @@ public class CombatRollDashMixin {
                 || ((KeyMappingAccessor) Keybindings.roll).fantasia$getClickCount() == 0) {
             return;
         }
-        if (!Keybindings.roll.isDown()) {
+        if (!CombatRollInput.isDown()) {
             CombatRollInput.setReleased(true);
         }
         RollManager manager = ((RollingEntity) player).getRollManager();
@@ -45,6 +45,7 @@ public class CombatRollDashMixin {
             if (fantasia$lastDash != Long.MIN_VALUE && CombatRollInput.wasReleased()
                     && elapsed >= ClientConfig.DASH_MIN_TAP_TICKS.get() * 50_000_000L
                     && elapsed <= ClientConfig.DASH_DOUBLE_TAP_TICKS.get() * 50_000_000L) {
+                ((RollManagerAccessor) manager).fantasia$setTimeSinceLastRoll(RollManager.rollDuration() + 1);
                 if (manager.isRollAvailable(player)) {
                     fantasia$roll(player, manager);
                     fantasia$lastDash = Long.MIN_VALUE;
@@ -56,10 +57,9 @@ public class CombatRollDashMixin {
                 Vec3 direction = fantasia$direction(player).scale(ClientConfig.DASH_STRENGTH.get());
                 player.push(direction.x, direction.y, direction.z);
                 manager.onRoll(player);
-                ((RollManagerAccessor) manager).fantasia$setTimeSinceLastRoll(RollManager.rollDuration() + 1);
                 ((AnimatablePlayer) player).playRollAnimation("combatroll:roll", direction);
                 fantasia$lastDash = now;
-                CombatRollInput.setReleased(!Keybindings.roll.isDown());
+                CombatRollInput.setReleased(!CombatRollInput.isDown());
             }
         }
         while (Keybindings.roll.consumeClick()) {
