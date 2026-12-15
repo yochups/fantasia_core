@@ -65,6 +65,7 @@
   "client": [
     "client.AstrocraftPlanetManagerAccessor",
     "client.BetterCloudsAstrocraftMixin",
+    "client.BetterCloudsUniformAccessor",
     "client.CombatRollDashMixin",
     "client.ControlifyPerspectiveMixin",
     "client.KeyMappingAccessor",

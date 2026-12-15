@@ -6,38 +6,55 @@ import net.minecraftforge.fml.ModList;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Pseudo
-@Mixin(targets = "com.qendolin.betterclouds.clouds.Renderer", remap = false)
+@Mixin(targets = "com.qendolin.betterclouds.clouds.shaders.Uniform$Cached", remap = false)
 public class BetterCloudsAstrocraftMixin {
 
-    private Vector3f fantasia$haloAxis;
+    @Unique
+    private boolean fantasia$updating;
 
-    @Redirect(method = "render", at = @At(value = "INVOKE",
-            target = "Lcom/qendolin/betterclouds/clouds/shaders/Uniform;setVec4(FFFF)V", ordinal = 1))
-    private void fantasia$alignHalo(Uniform uniform, float x, float y, float z, float time) {
-        if (ModList.get().isLoaded("astrocraft")) {
-            AstrocraftClouds.Halo halo = AstrocraftClouds.halo();
-            if (halo != null) {
-                Vector3f direction = halo.direction();
-                fantasia$haloAxis = halo.axis();
-                uniform.setVec4(direction.x, direction.y, direction.z, time);
-                return;
-            }
+    @Inject(method = "setVec4(FFFF)V", at = @At("HEAD"), cancellable = true, remap = false)
+    private void fantasia$alignHalo(float x, float y, float z, float time, CallbackInfo ci) {
+        if (fantasia$updating || !ModList.get().isLoaded("astrocraft")
+                || !"u_sun_direction".equals(((BetterCloudsUniformAccessor) this).fantasia$getName())) {
+            return;
         }
-        fantasia$haloAxis = null;
-        uniform.setVec4(x, y, z, time);
+        AstrocraftClouds.Halo halo = AstrocraftClouds.halo();
+        if (halo == null) {
+            return;
+        }
+        Vector3f direction = halo.direction();
+        fantasia$updating = true;
+        try {
+            ((Uniform) (Object) this).setVec4(direction.x, direction.y, direction.z, time);
+        } finally {
+            fantasia$updating = false;
+        }
+        ci.cancel();
     }
 
-    @Redirect(method = "render", at = @At(value = "INVOKE",
-            target = "Lcom/qendolin/betterclouds/clouds/shaders/Uniform;setVec3(FFF)V", ordinal = 2))
-    private void fantasia$alignHaloAxis(Uniform uniform, float x, float y, float z) {
-        if (fantasia$haloAxis != null) {
-            uniform.setVec3(fantasia$haloAxis.x, fantasia$haloAxis.y, fantasia$haloAxis.z);
-        } else {
-            uniform.setVec3(x, y, z);
+    @Inject(method = "setVec3(FFF)V", at = @At("HEAD"), cancellable = true, remap = false)
+    private void fantasia$alignHaloAxis(float x, float y, float z, CallbackInfo ci) {
+        if (fantasia$updating || !ModList.get().isLoaded("astrocraft")
+                || !"u_sun_axis".equals(((BetterCloudsUniformAccessor) this).fantasia$getName())) {
+            return;
         }
+        AstrocraftClouds.Halo halo = AstrocraftClouds.halo();
+        if (halo == null) {
+            return;
+        }
+        Vector3f axis = halo.axis();
+        fantasia$updating = true;
+        try {
+            ((Uniform) (Object) this).setVec3(axis.x, axis.y, axis.z);
+        } finally {
+            fantasia$updating = false;
+        }
+        ci.cancel();
     }
 }
