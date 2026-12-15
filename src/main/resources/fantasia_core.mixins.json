@@ -78,6 +78,7 @@
     "client.MCAArmorBreastFixMixin",
     "client.MCAVillagerArmorBreastFixMixin",
     "client.PoseSubStackMixin",
+    "client.RollManagerAccessor",
     "client.OvergearedAnvilMinigameMixin",
     "client.OvergearedAnvilHitMixin",
     "client.OvergearedKnappingPacketMixin",
